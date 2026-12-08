@@ -382,3 +382,42 @@ fn a_summary_leaves_out_documentation_tags() {
         assert_eq!(summary_of(file, text, "f").as_deref(), want, "{text}");
     }
 }
+
+/// Two definitions of one file are always two steps apart through the file,
+/// and two files that import each other three; the calls between them say
+/// more, however many they are.
+#[test]
+fn a_path_takes_the_chain_of_calls_before_a_shorter_way_through_files() {
+    let dir = Scratch::new();
+    dir.save(
+        "m.py",
+        "from n import far\n\n\ndef leaf():\n    far()\n\n\ndef b():\n    leaf()\n\n\ndef a():\n    b()\n\n\ndef top():\n    a()\n\n\ndef alone():\n    pass\n",
+        0,
+    );
+    dir.save("n.py", "def far():\n    pass\n", 0);
+    let (graph, _) = build(&dir.0).expect("the folder builds");
+    let chain = [
+        "m.py::top",
+        "--calls--> m.py::a",
+        "--calls--> m.py::b",
+        "--calls--> m.py::leaf",
+        "--calls--> n.py::far",
+    ];
+    assert_eq!(
+        route(&graph, "top", "leaf"),
+        (chain[..4].iter().map(ToString::to_string).collect(), true)
+    );
+    assert_eq!(
+        route(&graph, "top", "far"),
+        (chain.iter().map(ToString::to_string).collect(), true)
+    );
+    // With no such chain the file still connects them.
+    assert_eq!(
+        route(&graph, "top", "alone").0,
+        [
+            "m.py::top",
+            "<--contains-- m.py",
+            "--contains--> m.py::alone"
+        ]
+    );
+}
