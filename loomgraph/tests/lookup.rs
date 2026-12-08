@@ -298,3 +298,87 @@ fn explain_shows_the_first_sentence_of_the_doc_comment() {
             .starts_with("  ")
     );
 }
+
+/// What `explain` shows under the node `name` of `file`, if anything.
+fn summary_of(file: &str, text: &str, name: &str) -> Option<String> {
+    let dir = Scratch::new();
+    dir.save(file, text, 0);
+    let (graph, _) = build(&dir.0).expect("the folder builds");
+    let shown = loomgraph::answer::explain(&graph, name, 2000, "graph.json", false)
+        .unwrap_or_else(|e| panic!("{name}: {e:?}"));
+    let after = shown.lines().skip_while(|l| !l.starts_with("NODE ")).nth(1);
+    after?.strip_prefix("  ").map(str::to_owned)
+}
+
+/// Only the marks of the comment go: what the text itself ends or starts
+/// with stays, and a full stop inside a sentence doesn't end it.
+#[test]
+fn a_summary_keeps_the_text_as_written() {
+    for (file, text, want) in [
+        ("a.rs", "/// Parses C#\nfn f() {}\n", "Parses C#"),
+        (
+            "a.rs",
+            "/// Prints \"hello\"\nfn f() {}\n",
+            "Prints \"hello\"",
+        ),
+        (
+            "a.py",
+            "# *args go to the parent\ndef f():\n    pass\n",
+            "*args go to the parent",
+        ),
+        (
+            "a.py",
+            "def f():\n    r'''\"Raw\" mode.'''\n",
+            "\"Raw\" mode.",
+        ),
+        (
+            "a.rs",
+            "/// Reads a file, e.g. a log. Fails on a link.\nfn f() {}\n",
+            "Reads a file, e.g. a log.",
+        ),
+        (
+            "a.rs",
+            "/// Needs Rust 1.100. or so, i.e. a new one\nfn f() {}\n",
+            "Needs Rust 1.100. or so, i.e. a new one",
+        ),
+        (
+            "a.c",
+            "/*****************\n * Opens the port.\n *****************/\nint f(void) { return 0; }\n",
+            "Opens the port.",
+        ),
+    ] {
+        assert_eq!(summary_of(file, text, "f").as_deref(), Some(want), "{text}");
+    }
+}
+
+/// Documentation tags are not the description: C# wraps it in `<summary>`,
+/// Doxygen names it `@brief`, and a comment of only `@param` has none.
+#[test]
+fn a_summary_leaves_out_documentation_tags() {
+    for (file, text, want) in [
+        (
+            "a.cs",
+            "class A {\n  /// <summary>\n  /// Saves the <see cref=\"Order\"/> to disk.\n  /// </summary>\n  /// <param name=\"x\">Where.</param>\n  void f(int x) {}\n}\n",
+            Some("Saves the Order to disk."),
+        ),
+        (
+            "A.java",
+            "class A {\n  /**\n   * Returns a {@link Order} by id\n   * @param id its id\n   */\n  void f(int id) {}\n}\n",
+            Some("Returns a Order by id"),
+        ),
+        (
+            "a.c",
+            "/** @brief Opens the port. */\nint f(void) { return 0; }\n",
+            Some("Opens the port."),
+        ),
+        ("a.ts", "/** @param {number} x */\nfunction f(x) {}\n", None),
+        (
+            "a.go",
+            "package a\n\n// f adds.\n//\n//go:noinline\nfunc f() {}\n",
+            Some("f adds."),
+        ),
+        ("a.go", "package a\n\n//go:noinline\nfunc f() {}\n", None),
+    ] {
+        assert_eq!(summary_of(file, text, "f").as_deref(), want, "{text}");
+    }
+}
