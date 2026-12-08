@@ -773,12 +773,15 @@ fn hit<'t>(m: &QueryMatch<'_, 't>, names: &[&str], bytes: &[u8]) -> Option<Hit<'
 
 /// Keeps one hit per node and category: the one with more captures, then
 /// the one whose pattern comes first. Imports are told apart by what they
-/// capture too, since one statement binds several names.
+/// capture too, since one statement binds several names, and constants by
+/// their names: Go's `const a, b = 1, 2` is one node.
 fn dedupe(hits: Vec<Hit<'_>>) -> Vec<Hit<'_>> {
     let mut best: BTreeMap<(usize, usize, String, String), Hit> = BTreeMap::new();
     for hit in hits {
         let detail = if hit.category.starts_with("import") {
             format!("{:?}", hit.captures)
+        } else if hit.category == "definition.constant" {
+            hit.captures.get("name").cloned().unwrap_or_default()
         } else {
             String::new()
         };
