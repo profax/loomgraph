@@ -10,6 +10,7 @@ use streaming_iterator::StreamingIterator;
 use tree_sitter::{Node, Parser, Query, QueryCursor, QueryMatch};
 
 use crate::lang::Lang;
+use crate::summary;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum DefKind {
@@ -828,6 +829,7 @@ fn doc_words<'t>(node: Node<'t>, source: &Code<'t>) -> (Vec<String>, String) {
     let mut text = String::new();
     // Nearest first, as the walk below finds them.
     let mut comments: Vec<&str> = vec![];
+    let mut docstring = None;
     let mut at = node;
     loop {
         let mut row = at.start_position().row;
@@ -869,9 +871,9 @@ fn doc_words<'t>(node: Node<'t>, source: &Code<'t>) -> (Vec<String>, String) {
         .and_then(|f| f.named_child(0))
         .filter(|s| s.kind() == "string")
     {
-        let docstring = first.utf8_text(source).unwrap_or_default();
-        text.push_str(docstring);
-        comments = vec![docstring];
+        let written = first.utf8_text(source).unwrap_or_default();
+        text.push_str(written);
+        docstring = Some(written);
     }
     let mut words: Vec<String> = vec![];
     for w in crate::query::words(&text) {
@@ -880,46 +882,8 @@ fn doc_words<'t>(node: Node<'t>, source: &Code<'t>) -> (Vec<String>, String) {
         }
     }
     comments.reverse();
-    (words, first_sentence(&comments.join("\n")))
-}
-
-/// Marks that open or close a comment or a docstring, longest first.
-const COMMENT_MARKS: [&str; 15] = [
-    "r\"\"\"", "\"\"\"", "'''", "--[[", "///", "//!", "/**", "/*!", "//", "/*", "*/", "--", "#",
-    "*", "\"",
-];
-
-/// The first sentence of a comment or a docstring, without its marks and
-/// at most 160 characters long: what `explain` shows under the node.
-fn first_sentence(text: &str) -> String {
-    let mut joined = String::new();
-    for line in text.lines() {
-        let mut rest = line.trim();
-        while let Some(mark) = COMMENT_MARKS.iter().find(|m| rest.starts_with(**m)) {
-            rest = rest[mark.len()..].trim_start();
-        }
-        while let Some(mark) = COMMENT_MARKS.iter().find(|m| rest.ends_with(**m)) {
-            rest = rest[..rest.len() - mark.len()].trim_end();
-        }
-        if rest.is_empty() {
-            if joined.is_empty() {
-                continue;
-            }
-            break;
-        }
-        if !joined.is_empty() {
-            joined.push(' ');
-        }
-        joined.push_str(rest);
-    }
-    let end = joined.find(". ").map_or(joined.len(), |at| at + 1);
-    let sentence = &joined[..end];
-    if sentence.chars().count() <= 160 {
-        return sentence.to_owned();
-    }
-    let mut cut: String = sentence.chars().take(159).collect();
-    cut.push('…');
-    cut
+    let summary = docstring.map_or_else(|| summary::of_comments(&comments), summary::of_docstring);
+    (words, summary)
 }
 
 /// The last row `node` has text on: a Rust line comment ends at the start

@@ -26,5 +26,6 @@ mod receiver;
 mod resolve;
 pub mod rust_macros;
 mod scala;
+mod summary;
 pub mod view;
 mod zig;
