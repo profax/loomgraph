@@ -13,6 +13,8 @@ first so we can agree on the approach before you write it.
   marketplace that names it. The program carries a copy of them, so a
   change there changes what `loomgraph install` writes.
 - `DESIGN.md`: the look of the page `loomgraph view` writes.
+- `docs/`: what the README leaves out: installing, commands, agents, what the
+  graph holds and how accuracy is measured.
 - `checks/`: tests of the repository itself.
 - `accuracy/`: the graph's calls and reads of constants against a
   compiler's SCIP index, or for Swift its index store, for the
@@ -67,7 +69,7 @@ the full history.
   and a test in `loomgraph/tests/languages.rs`: a sample project and the
   graph it must give, written with `LOOMGRAPH_BLESS=1`; read the diff of the
   `.graph` file line by line before committing it.
-- `README.md` and `README.ru.md` (the note at the top and "Languages") and
+- `README.md` and `README.ru.md` ("Languages"), `docs/graph.md` and
   `CHANGELOG.md`.
 - `accuracy/projects.toml`: if an indexer exists, a project to measure
   against.

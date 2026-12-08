@@ -282,6 +282,65 @@ fn readmes_link_to_each_other_and_to_one_heading() {
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
+/// A link in the READMEs or `docs/` to a file of the repository finds it, and
+/// one to a heading finds the heading.
+#[test]
+fn links_between_documents_lead_somewhere() {
+    let pages: Vec<(String, String)> = tracked()
+        .into_iter()
+        .filter(|(name, _)| {
+            let page = Path::new(name).extension().is_some_and(|e| e == "md");
+            page && (name.starts_with("docs/") || !name.contains('/'))
+        })
+        .collect();
+    assert!(pages.iter().any(|(name, _)| name.starts_with("docs/")));
+    let mut wrong = vec![];
+    for (name, text) in &pages {
+        let folder = root().join(name);
+        let folder = folder.parent().expect("a page sits in a folder");
+        for (at, _) in text.match_indices("](") {
+            let link = text[at + 2..].split(')').next().unwrap_or_default();
+            if link.contains("://") || link.starts_with("mailto:") {
+                continue;
+            }
+            let (file, heading) = link.split_once('#').unwrap_or((link, ""));
+            let target = if file.is_empty() {
+                root().join(name)
+            } else {
+                folder.join(file)
+            };
+            let found = if heading.is_empty() {
+                target.exists()
+            } else {
+                std::fs::read_to_string(&target)
+                    .is_ok_and(|text| anchors(&text).iter().any(|a| a == heading))
+            };
+            if !found {
+                wrong.push(format!("{name}: {link}"));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "links that lead nowhere: {wrong:#?}");
+}
+
+/// The table of calls is in both READMEs and, with two columns more, in
+/// `docs/accuracy.md`: the numbers are the same.
+#[test]
+fn accuracy_is_the_same_in_every_document() {
+    let rows = |name: &str| -> Vec<Vec<String>> {
+        let text = read(name).replace(',', ".");
+        text.lines()
+            .skip_while(|l| !l.starts_with("| loomgraph | Rust |"))
+            .take_while(|l| l.starts_with('|'))
+            .map(|l| l.split('|').skip(1).take(4).map(str::to_owned).collect())
+            .collect()
+    };
+    let calls = rows("docs/accuracy.md");
+    assert!(calls.len() > 1, "docs/accuracy.md has no table of calls");
+    assert_eq!(rows("README.md"), calls);
+    assert_eq!(rows("README.ru.md"), calls);
+}
+
 #[test]
 fn anchors_are_the_ones_github_gives() {
     assert_eq!(

@@ -24,8 +24,8 @@ commit = "3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f"
 index = "rust-analyzer scip . --output {out}"
 precision = 0.998
 recall = 0.849
-reads_precision = 0.990
-reads_recall = 0.589
+reads_precision = 0.993
+reads_recall = 0.970
 
 [[project]]
 name = "ky"
