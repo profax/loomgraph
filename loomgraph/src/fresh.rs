@@ -96,7 +96,7 @@ pub fn stamp(root: &Path) -> Result<String, String> {
     let marks: Vec<Option<(u64, u128)>> = paths
         .par_iter()
         .map(|path| {
-            reads(path).then(|| {
+            reads(root, path).then(|| {
                 std::fs::metadata(root.join(path)).map_or((0, 0), |m| (m.len(), changed(&m)))
             })
         })

@@ -127,7 +127,9 @@ impl Lang {
     #[must_use]
     pub fn of_file(path: &str, full: &Path) -> Option<Lang> {
         Lang::of(path).or_else(|| {
-            if !Lang::bare(path) {
+            // Opening anything but a file, such as a named pipe, may wait
+            // forever.
+            if !Lang::bare(path) || !full.is_file() {
                 return None;
             }
             let mut head = [0; 128];

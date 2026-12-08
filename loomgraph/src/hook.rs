@@ -95,10 +95,10 @@ fn context(event: &str, text: &str) -> String {
 #[must_use]
 pub fn pre_tool_use(input: impl Read, marks: &Path) -> Option<String> {
     let event = read(input);
-    if !searches(&event) {
+    let root = fresh::project(&folder(&event)).ok()?;
+    if !searches(&event, &root) {
         return None;
     }
-    let root = fresh::project(&folder(&event)).ok()?;
     // A subagent has its own context: it is told once too.
     let who: String = [&event["session_id"], &event["agent_id"]]
         .iter()
@@ -149,18 +149,31 @@ fn folder(event: &Value) -> PathBuf {
         .unwrap_or_else(|| PathBuf::from("."))
 }
 
-/// Whether the tool call looks for code.
-fn searches(event: &Value) -> bool {
+/// Whether the tool call looks for code. A file with no extension is
+/// opened to tell, and only inside the project at `root`: what else the
+/// agent reads is none of loomgraph's business.
+fn searches(event: &Value, root: &Path) -> bool {
     let input = &event["tool_input"];
     match event["tool_name"].as_str().unwrap_or_default() {
         "Grep" | "Glob" => true,
         "Read" => input["file_path"].as_str().is_some_and(|p| {
-            Lang::of_file(p, std::path::Path::new(p)).is_some()
-                && !p.contains(crate::build::OUT_DIR)
+            let code = Lang::of(p).is_some()
+                || inside(root, Path::new(p)).is_some_and(|full| {
+                    let name = full.file_name().unwrap_or_default().to_string_lossy();
+                    Lang::of_file(&name, &full).is_some()
+                });
+            code && !p.contains(crate::build::OUT_DIR)
         }),
         "Bash" => input["command"].as_str().is_some_and(runs_search),
         _ => false,
     }
+}
+
+/// The file `path` leads to, links followed, when it is under `root`.
+fn inside(root: &Path, path: &Path) -> Option<PathBuf> {
+    let full = std::fs::canonicalize(path).ok()?;
+    full.starts_with(std::fs::canonicalize(root).ok()?)
+        .then_some(full)
 }
 
 /// Whether a shell command runs a search program, alone or in a pipeline

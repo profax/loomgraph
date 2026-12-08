@@ -193,13 +193,13 @@ struct Read {
     kept: bool,
 }
 
-/// Whether a build reads the text of the file at `path`: code, a Markdown
-/// document, a manifest, or a file with no extension, whose first line may
-/// name the program that runs it. Any other file is a node by its path alone, so
-/// its size and time of change can't change the graph. A file too big to
-/// parse still counts: its size decides whether it is parsed.
-pub(crate) fn reads(path: &str) -> bool {
-    Lang::of(path).is_some() || is_manifest(path) || doc::is_markdown(path) || Lang::bare(path)
+/// Whether a build reads the text of the file at `path` under `root`:
+/// code, a Markdown document or a manifest. Any other file is a node by its
+/// path alone, so its size and time of change can't change the graph. A
+/// file too big to parse still counts: its size decides whether it is
+/// parsed.
+pub(crate) fn reads(root: &Path, path: &str) -> bool {
+    is_manifest(path) || doc::is_markdown(path) || Lang::of_file(path, &root.join(path)).is_some()
 }
 
 /// `Cargo.toml`, `go.mod` or `pubspec.yaml`.
