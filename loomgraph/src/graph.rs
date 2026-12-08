@@ -32,6 +32,11 @@ pub struct Node {
     /// The last line of a definition's code; 0 for any other node.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub end: u32,
+    /// The first and last lines of the other definitions by this id, in the
+    /// order of the file: the body after its `@overload` stubs, a function
+    /// written once for each platform.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub more: Vec<(u32, u32)>,
     /// The words of the comment above a definition, for a question asked
     /// in words rather than names.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -53,6 +58,7 @@ impl Node {
             file: String::new(),
             line: 0,
             end: 0,
+            more: vec![],
             words: vec![],
             summary: String::new(),
         }
@@ -147,11 +153,17 @@ pub struct Graph {
 
 impl Graph {
     /// Sorts nodes by id and edges by source, relation, target and place,
-    /// and drops repeated edges, keeping the first place each was read and
-    /// the most certain `via` of any.
+    /// joins the nodes of one id, and drops repeated edges, keeping the
+    /// first place each was read and the most certain `via` of any.
     pub fn normalize(&mut self) {
         self.nodes.sort_by(|a, b| a.id.cmp(&b.id));
-        self.nodes.dedup_by(|a, b| a.id == b.id);
+        self.nodes.dedup_by(|a, b| {
+            let same = a.id == b.id;
+            if same && a.end > 0 {
+                b.more.push((a.line, a.end));
+            }
+            same
+        });
         self.edges.sort_by(|a, b| {
             (&a.source, &a.relation, &a.target, &a.file, a.line).cmp(&(
                 &b.source,

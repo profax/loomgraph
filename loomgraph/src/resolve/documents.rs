@@ -32,6 +32,7 @@ impl Resolver<'_> {
                     file: s.path.clone(),
                     line: section.line,
                     end: 0,
+                    more: vec![],
                     words: vec![],
                     summary: String::new(),
                 });

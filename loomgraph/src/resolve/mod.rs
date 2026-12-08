@@ -448,6 +448,7 @@ impl<'a> Resolver<'a> {
                 file: s.path.clone(),
                 line: 0,
                 end: 0,
+                more: vec![],
                 words: vec![],
                 summary: String::new(),
             });
@@ -462,6 +463,7 @@ impl<'a> Resolver<'a> {
                 file: path.clone(),
                 line: def.line,
                 end: def.end,
+                more: vec![],
                 words: def.doc.clone(),
                 summary: def.summary.clone(),
             });

@@ -3,6 +3,7 @@
 
 mod common;
 
+use std::fmt::Write as _;
 use std::path::Path;
 use std::process::{Command, Output};
 
@@ -322,6 +323,28 @@ fn explain_shows_the_code_of_a_definition() {
     assert!(!explained(&dir, "a.rs", 2000).contains("Code:"));
 }
 
+/// A node stands for every definition by its id, so the body shows after its
+/// overloads.
+#[test]
+fn explain_shows_the_body_after_its_overloads() {
+    let dir = Scratch::new();
+    dir.save(
+        "a.py",
+        "@overload\ndef get(key: int) -> int: ...\n@overload\ndef get(key: str) -> str: ...\ndef get(key):\n    return read(key)\n\nOTHER = 1\n",
+        0,
+    );
+    let shown = explained(&dir, "get", 2000);
+    assert!(
+        shown.contains("2\tdef get(key: int) -> int: ...\n"),
+        "{shown}"
+    );
+    assert!(
+        shown.contains("5\tdef get(key):\n6\t    return read(key)\n"),
+        "{shown}"
+    );
+    assert!(!shown.contains("OTHER"), "{shown}");
+}
+
 /// Code longer than its share is cut at a line, says where the rest is and
 /// leaves the edges their half.
 #[test]
@@ -329,11 +352,11 @@ fn long_code_is_cut_and_leaves_room_for_the_edges() {
     let dir = Scratch::new();
     let mut text = "fn long() {\n".to_owned();
     for n in 0..400 {
-        text.push_str(&format!("    step({n});\n"));
+        let _ = writeln!(text, "    step({n});");
     }
     text.push_str("}\nfn step(n: u32) {}\n");
     for n in 0..100 {
-        text.push_str(&format!("fn caller_{n}() {{ long(); }}\n"));
+        let _ = writeln!(text, "fn caller_{n}() {{ long(); }}");
     }
     dir.save("a.rs", &text, 0);
     let shown = explained(&dir, "long", 1000);

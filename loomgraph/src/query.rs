@@ -455,6 +455,7 @@ mod tests {
             file: file.into(),
             line: 0,
             end: 0,
+            more: vec![],
             words: vec![],
             summary: String::new(),
         };
@@ -535,6 +536,7 @@ mod tests {
             file: file.into(),
             line: 0,
             end: 0,
+            more: vec![],
             words: vec![],
             summary: String::new(),
         };
