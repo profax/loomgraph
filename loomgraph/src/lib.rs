@@ -12,6 +12,7 @@ mod ecma;
 mod elixir;
 pub mod extract;
 pub mod fresh;
+mod go;
 pub mod graph;
 mod groovy;
 mod hcl;

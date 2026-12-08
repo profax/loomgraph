@@ -2,6 +2,12 @@
 
 Notable changes, newest first.
 
+## 0.3.1 (unreleased)
+
+- Go: a constant or variable read by its bare name is linked, anywhere in its
+  package, unless a local of that name hides it. A `var ( … )` block and every
+  name of `const a, b = 1, 2` have nodes.
+
 ## 0.3.0 (2026-12-08)
 
 - `loomgraph impact <node>`, also an MCP tool: what a change to a function,

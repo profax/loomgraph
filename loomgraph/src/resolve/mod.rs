@@ -291,6 +291,9 @@ impl<'a> Resolver<'a> {
         let mut parents: HashMap<&str, Vec<&str>> = HashMap::new();
         let mut namespaces: BTreeMap<String, Vec<usize>> = BTreeMap::new();
         for (fi, s) in sources.iter().enumerate() {
+            if s.lang != Some(Lang::CSharp) {
+                continue;
+            }
             for n in &s.facts.namespaces {
                 namespaces.entry(n.clone()).or_default().push(fi);
             }
@@ -727,8 +730,31 @@ impl<'a> Resolver<'a> {
         one(&best?.1)
     }
 
+    /// Of `found`, the constant a bare read in Go file `fi` lands on: one of
+    /// its package, the file's own first. A folder can hold a second package,
+    /// `store_test`, and only tests see what a `_test.go` file declares.
+    fn go_bare_read(&self, fi: usize, found: &[usize]) -> Option<(usize, Via)> {
+        let from = &self.sources[fi];
+        let is_test = |path: &str| path.ends_with("_test.go");
+        let in_package: Vec<usize> = found
+            .iter()
+            .copied()
+            .filter(|&c| {
+                let of = &self.sources[self.defs[c].file];
+                dir_of(&of.path) == dir_of(&from.path)
+                    && of.facts.namespaces == from.facts.namespaces
+                    && (is_test(&from.path) || !is_test(&of.path))
+            })
+            .collect();
+        let in_file = in_package.iter().find(|&&c| self.defs[c].file == fi);
+        match in_file {
+            Some(&c) => Some((c, Via::File)),
+            None => one(&in_package).map(|c| (c, Via::Folder)),
+        }
+    }
+
     /// The constant a read lands on. Like a call, but a bare name is never
-    /// looked up across the tree: in Go a local can carry the same name.
+    /// looked up across the tree.
     fn read(
         &self,
         fi: usize,
@@ -761,6 +787,9 @@ impl<'a> Resolver<'a> {
             return placed(self.tiers(fi, &named(&read.name), imported));
         }
         let Some(owner) = &read.owner else {
+            if self.sources[fi].lang == Some(Lang::Go) {
+                return self.go_bare_read(fi, &named(&read.name));
+            }
             if let Some(b) = bindings
                 .iter()
                 .find(|b| b.alias.as_deref() == Some(&read.name))

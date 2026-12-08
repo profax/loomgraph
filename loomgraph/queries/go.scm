@@ -1,3 +1,5 @@
+(package_clause (package_identifier) @name) @namespace
+
 (function_declaration name: (identifier) @name) @definition.function
 (method_declaration
   receiver: (parameter_list
@@ -23,7 +25,6 @@
 (call_expression
   function: (selector_expression operand: (_) @receiver field: (field_identifier) @name)) @reference.call
 (composite_literal type: (type_identifier) @name) @reference.call
-(selector_expression operand: (identifier) @owner field: (field_identifier) @name) @reference.read
 (composite_literal
   type: (qualified_type package: (package_identifier) @owner name: (type_identifier) @name)) @reference.call
 

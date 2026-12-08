@@ -275,7 +275,7 @@ pub struct FileFacts {
     pub reads: Vec<Call>,
     pub relations: Vec<Relation>,
     pub imports: Vec<Import>,
-    /// The namespaces the file's code is declared in: C#.
+    /// The namespaces the file's code is declared in: C#; a Go file's package.
     pub namespaces: Vec<String>,
     pub fields: Vec<Field>,
     /// Swift: the initializers, which have no node.
@@ -297,6 +297,24 @@ pub(crate) struct Hit<'t> {
     /// Where the `@name` capture starts, 1-based: the line a compiler
     /// names for a definition, past its annotations and attributes.
     pub(crate) name_line: Option<u32>,
+}
+
+impl<'t> Hit<'t> {
+    /// A read of the constant `name`, qualified by `owner`, that no query
+    /// matched.
+    pub(crate) fn read(node: Node<'t>, owner: Option<&str>, name: &str) -> Self {
+        let mut captures = BTreeMap::from([("name".to_owned(), name.to_owned())]);
+        if let Some(owner) = owner {
+            captures.insert("owner".to_owned(), owner.to_owned());
+        }
+        Hit {
+            category: "reference.read".to_owned(),
+            node,
+            pattern: usize::MAX,
+            captures,
+            name_line: None,
+        }
+    }
 }
 
 /// Parses `source` as `lang`. A file the grammar can't fully parse still
@@ -624,6 +642,9 @@ fn parse(lang: Lang, source: &str) -> FileFacts {
         Lang::TypeScript | Lang::Tsx | Lang::JavaScript | Lang::Astro
     ) {
         crate::ecma::value_reads(tree.root_node(), &code, lang == Lang::Astro, &mut hits);
+    }
+    if lang == Lang::Go {
+        crate::go::reads(tree.root_node(), &code, &mut hits);
     }
     let mut out = facts(lang, &hits, tree.root_node(), &code);
     if lang != Lang::Sql {
@@ -1171,7 +1192,7 @@ fn uses<'t>(
             "reference.call" | "reference.read" => {
                 let Some(name) = c.get("name") else { continue };
                 let read = hit.category == "reference.read";
-                if read && !is_read(hit.node, root, c.contains_key("qualifier"), source) {
+                if read && !is_read(lang, hit, root, source) {
                     continue;
                 }
                 let Some(token_value) = in_tokens(hit.node, c.contains_key("owner"), source) else {
@@ -1343,10 +1364,16 @@ fn token_path<'t>(node: Node<'t>, source: &Code<'t>) -> Option<String> {
     (!path.is_empty()).then(|| path.join("::"))
 }
 
-/// Whether the name at `node` is read where it stands: not imported, not
+/// Whether the name `hit` matched is read where it stands: not imported, not
 /// the name a definition gives, not a segment of a longer path. `root` is
-/// the root of `node`'s tree.
-fn is_read<'t>(node: Node<'t>, root: Node<'t>, qualified: bool, source: &Code<'t>) -> bool {
+/// the root of its tree.
+fn is_read<'t>(lang: Lang, hit: &Hit<'t>, root: Node<'t>, source: &Code<'t>) -> bool {
+    // Go's reads come from a walk that has told them from names.
+    if lang == Lang::Go {
+        return true;
+    }
+    let node = hit.node;
+    let qualified = hit.captures.contains_key("qualifier");
     if let Some(parent) = source.parent(node) {
         if parent.child_by_field_name("name") == Some(node) && !qualified {
             return false;

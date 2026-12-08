@@ -129,7 +129,10 @@ cargo install --locked --git https://github.com/profax/loomgraph loomgraph
 (`stop`, `cardClass`) читается только в файле, который объявляет это имя
 один раз, так что параметр или локальная с тем же именем её связей не
 забирает. В Python имя заглавными в теле класса это константа класса, её
-читают как `Kind.ADMIN`, `self.ADMIN` или `cls.ADMIN`. В Java, C#, PHP, Ruby, Rust, Python, Go, TypeScript, JavaScript, Kotlin,
+читают как `Kind.ADMIN`, `self.ADMIN` или `cls.ADMIN`. В Go константа это
+каждый `const` и `var` верхнего уровня: её читают голым именем во всём её
+пакете, если это имя не закрыто параметром или локальной, и как `store.Max`
+из другого пакета. В Java, C#, PHP, Ruby, Rust, Python, Go, TypeScript, JavaScript, Kotlin,
 Dart, Swift, Scala, Groovy и Zig метод, вызванный у
 переменной, ищется в типе, с которым она объявлена (`Gson gson`,
 `var gson = new Gson()`, `gson = Gson.new`), и в его предках. Вызов у
@@ -395,10 +398,12 @@ Objective-C, Java, C#, PHP, Ruby, Kotlin, Swift, Scala, Groovy и скрипты
 | [ripgrep](https://github.com/BurntSushi/ripgrep) | Rust | 99,0% | 58,9% |
 | [ky](https://github.com/sindresorhus/ky) | TypeScript | 100,0% | 100,0% |
 | [click](https://github.com/pallets/click) | Python | 95,9% | 100,0% |
+| [cobra](https://github.com/spf13/cobra) | Go | 100,0% | 98,0% |
 | [ws](https://github.com/websockets/ws) | JavaScript | 100,0% | 100,0% |
 
-cobra читает свои константы Go голым именем, а его граф не ищет: такое же
-имя может носить локальная переменная. То, что у click есть в графе и нет в
+В графе cobra нет шести записей, которые индекс Go не отличает от чтений, и
+переменной, объявленной отдельно для Windows и для остальных систем: там
+не подходит ровно одно определение. То, что у click есть в графе и нет в
 индексе, это код, которого индекс не видит: тела функций `@overload` после
 первой и код после проверки `sys.platform`.
 

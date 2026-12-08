@@ -130,7 +130,9 @@ named in capitals, that is not a function or a module bound by `require` or
 only in a file that declares that name once, so a parameter or a local of
 the same name never takes its links. In Python a name in capitals in a class
 body is a constant of the class, read as `Kind.ADMIN`, `self.ADMIN` or
-`cls.ADMIN`.
+`cls.ADMIN`. In Go every top-level `const` and `var` is a constant, read by its
+bare name anywhere in its package, unless a parameter or a local of that name
+hides it, and as `store.Max` from another package.
 In Java, C#, PHP, Ruby, Rust, Python, Go, TypeScript, JavaScript, Kotlin,
 Dart, Swift, Scala, Groovy and Zig a method called on a variable is looked up in the
 type the variable is declared with (`Gson gson`, `var gson = new Gson()`,
@@ -396,10 +398,12 @@ write is not a read.
 | [ripgrep](https://github.com/BurntSushi/ripgrep) | Rust | 99.0% | 58.9% |
 | [ky](https://github.com/sindresorhus/ky) | TypeScript | 100.0% | 100.0% |
 | [click](https://github.com/pallets/click) | Python | 95.9% | 100.0% |
+| [cobra](https://github.com/spf13/cobra) | Go | 100.0% | 98.0% |
 | [ws](https://github.com/websockets/ws) | JavaScript | 100.0% | 100.0% |
 
-cobra reads its Go constants by a bare name, which the graph does not look
-up, since a local can carry the same name. What click's graph has and its
+What cobra's graph misses is six writes, which a Go index does not tell from
+reads, and a variable declared once for Windows and once for the rest, where
+no single definition fits. What click's graph has and its
 index lacks is code the index does not see: the bodies of `@overload`
 functions after the first, and code past a `sys.platform` check.
 

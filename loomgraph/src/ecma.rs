@@ -92,23 +92,9 @@ pub(crate) fn value_reads<'t>(
     let found: Vec<Hit> = seen
         .into_iter()
         .filter(|(_, owner, name)| declared.get(owner.unwrap_or(name)) == Some(&1))
-        .map(|(node, owner, name)| read(node, owner, name))
+        .map(|(node, owner, name)| Hit::read(node, owner, name))
         .collect();
     hits.extend(found);
-}
-
-fn read<'t>(node: Node<'t>, owner: Option<&str>, name: &str) -> Hit<'t> {
-    let mut captures = BTreeMap::from([("name".to_owned(), name.to_owned())]);
-    if let Some(owner) = owner {
-        captures.insert("owner".to_owned(), owner.to_owned());
-    }
-    Hit {
-        category: "reference.read".to_owned(),
-        node,
-        pattern: usize::MAX,
-        captures,
-        name_line: None,
-    }
 }
 
 /// Visits `root` and every node under it, each before its children. With
