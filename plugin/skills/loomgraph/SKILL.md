@@ -36,5 +36,5 @@ is missing or older than the files, so there is nothing to set up.
 - `--json` prints the whole answer, with no budget, for when the text is cut.
 - `explain` shows the code with its line numbers and says which lines it
   left out. Read a file after that for those lines, for what is around the
-  code, or before you change it. A subagent that searches the code can be told to start the same
-  way.
+  code, or before you change it. A subagent that searches the code can be
+  told to start the same way.

@@ -2,7 +2,7 @@
 
 Notable changes, newest first.
 
-## 0.3.0 (unreleased)
+## 0.3.0 (2026-12-08)
 
 - `loomgraph impact <node>`, also an MCP tool: what a change to a function,
   type, constant or file would touch. The code that uses it, step by step
