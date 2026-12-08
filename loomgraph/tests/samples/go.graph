@@ -6,14 +6,46 @@ node file go.mod
 node file main.go
 node constant main.go::Limit L10
 node function main.go::helper L20
+node function main.go::localNamedAsPackage L24
 node function main.go::main L12-18
+node type main.go::settings L22
 node module module:go:github.com/acme/log
 node package store/
+node file store/inside_test.go
+node function store/inside_test.go::checkInside L5
+node constant store/inside_test.go::min L3
 node file store/limits.go
 node constant store/limits.go::High L8
 node constant store/limits.go::Low L8
 node constant store/limits.go::Names L5
+node constant store/limits.go::max L10
 node constant store/limits.go::retries L4
+node file store/outside_test.go
+node function store/outside_test.go::checkOutside L4 [check outside calls language max another package no bare name here]
+node file store/reads.go
+node function store/reads.go::Builtin L113 [builtin calls language min one inside test go tests]
+node function store/reads.go::FieldKeys L104-106
+node function store/reads.go::FieldKeysInPlace L108-110
+node function store/reads.go::LocalClosure L63-65
+node function store/reads.go::LocalFor L67-75
+node function store/reads.go::LocalIf L77-83
+node function store/reads.go::LocalParameter L53
+node function store/reads.go::LocalReceive L93-98
+node function store/reads.go::LocalResult L55
+node function store/reads.go::LocalTypeSwitch L85-91
+node function store/reads.go::LocalVar L57-61
+node function store/reads.go::ReadsAfterBlock L21-27
+node function store/reads.go::ReadsBeforeLocal L16-19
+node function store/reads.go::ReadsCase L45-51
+node function store/reads.go::ReadsCount L41-43
+node function store/reads.go::ReadsIndex L37-39
+node function store/reads.go::ReadsMapKey L29-31
+node function store/reads.go::ReadsPackage L9-14
+node function store/reads.go::ReadsPastFuncType L33-35
+node function store/reads.go::Writes L100-102
+node constant store/reads.go::floor L3
+node type store/reads.go::limit L7
+node constant store/reads.go::total L5
 node file store/schema.go
 node type store/schema.go::Folders L9
 node type store/schema.go::mail_messages L5-7
@@ -49,22 +81,70 @@ edge calls doc/doc.go::Write -> store/store.go::New via path
 edge contains doc/util.go -> doc/util.go::helper
 edge contains main.go -> main.go::Limit
 edge contains main.go -> main.go::helper
+edge contains main.go -> main.go::localNamedAsPackage
 edge contains main.go -> main.go::main
+edge contains main.go -> main.go::settings
 edge imports main.go -> module:go:github.com/acme/log
 edge imports main.go -> store/
 edge calls main.go::main -> main.go::helper via file
 edge calls main.go::main -> store/store.go::New via path
 edge calls main.go::main -> store/store.go::Store::Save via type
 edge references main.go::main -> store/store.go::Max via path
+edge contains store/ -> store/inside_test.go
 edge contains store/ -> store/limits.go
+edge contains store/ -> store/outside_test.go
+edge contains store/ -> store/reads.go
 edge contains store/ -> store/schema.go
 edge contains store/ -> store/store.go
 edge contains store/ -> store/typed.go
 edge contains store/ -> store/write.go
+edge contains store/inside_test.go -> store/inside_test.go::checkInside
+edge contains store/inside_test.go -> store/inside_test.go::min
+edge references store/inside_test.go::checkInside -> store/inside_test.go::min via file
+edge references store/inside_test.go::checkInside -> store/limits.go::Low via folder
 edge contains store/limits.go -> store/limits.go::High
 edge contains store/limits.go -> store/limits.go::Low
 edge contains store/limits.go -> store/limits.go::Names
+edge contains store/limits.go -> store/limits.go::max
 edge contains store/limits.go -> store/limits.go::retries
+edge contains store/outside_test.go -> store/outside_test.go::checkOutside
+edge contains store/reads.go -> store/reads.go::Builtin
+edge contains store/reads.go -> store/reads.go::FieldKeys
+edge contains store/reads.go -> store/reads.go::FieldKeysInPlace
+edge contains store/reads.go -> store/reads.go::LocalClosure
+edge contains store/reads.go -> store/reads.go::LocalFor
+edge contains store/reads.go -> store/reads.go::LocalIf
+edge contains store/reads.go -> store/reads.go::LocalParameter
+edge contains store/reads.go -> store/reads.go::LocalReceive
+edge contains store/reads.go -> store/reads.go::LocalResult
+edge contains store/reads.go -> store/reads.go::LocalTypeSwitch
+edge contains store/reads.go -> store/reads.go::LocalVar
+edge contains store/reads.go -> store/reads.go::ReadsAfterBlock
+edge contains store/reads.go -> store/reads.go::ReadsBeforeLocal
+edge contains store/reads.go -> store/reads.go::ReadsCase
+edge contains store/reads.go -> store/reads.go::ReadsCount
+edge contains store/reads.go -> store/reads.go::ReadsIndex
+edge contains store/reads.go -> store/reads.go::ReadsMapKey
+edge contains store/reads.go -> store/reads.go::ReadsPackage
+edge contains store/reads.go -> store/reads.go::ReadsPastFuncType
+edge contains store/reads.go -> store/reads.go::Writes
+edge contains store/reads.go -> store/reads.go::floor
+edge contains store/reads.go -> store/reads.go::limit
+edge contains store/reads.go -> store/reads.go::total
+edge calls store/reads.go::FieldKeys -> store/reads.go::limit via file
+edge references store/reads.go::ReadsAfterBlock -> store/limits.go::High via folder
+edge references store/reads.go::ReadsBeforeLocal -> store/limits.go::High via folder
+edge references store/reads.go::ReadsCase -> store/limits.go::High via folder
+edge references store/reads.go::ReadsCase -> store/limits.go::Low via folder
+edge references store/reads.go::ReadsCount -> store/limits.go::retries via folder
+edge references store/reads.go::ReadsIndex -> store/limits.go::Low via folder
+edge references store/reads.go::ReadsMapKey -> store/limits.go::High via folder
+edge references store/reads.go::ReadsPackage -> store/limits.go::High via folder
+edge references store/reads.go::ReadsPackage -> store/limits.go::retries via folder
+edge references store/reads.go::ReadsPackage -> store/reads.go::floor via file
+edge references store/reads.go::ReadsPastFuncType -> store/limits.go::High via folder
+edge references store/reads.go::total -> store/limits.go::High via folder
+edge references store/reads.go::total -> store/limits.go::Low via folder
 edge contains store/schema.go -> store/schema.go::Folders
 edge contains store/schema.go -> store/schema.go::mail_messages
 edge contains store/schema.go -> store/schema.go::schema

@@ -18,3 +18,7 @@ func main() {
 }
 
 func helper() {}
+
+type settings struct{ Max int }
+
+func localNamedAsPackage(store settings) int { return store.Max }

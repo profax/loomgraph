@@ -6,3 +6,5 @@ var (
 )
 
 const Low, High = 1, 9
+
+var max = func(a, b int) int { return b }
