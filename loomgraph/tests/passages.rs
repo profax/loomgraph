@@ -52,11 +52,13 @@ fn the_text_of_documents_leaves_the_code_of_an_answer_as_it_was() {
     let dir = Scratch::new();
     dir.save("ops.md", OPS, 1);
     dir.save("src/lib.rs", "pub fn mark_release() {}\n", 1);
-    let with = text(&query(&dir, &["mark release"]));
-    let without = text(&query(
-        &dir,
-        &["mark release", "--graph", "loomgraph-out/graph.json"],
-    ));
+    // Without the first line, which names the graph's file as it was given.
+    let answer = |args: &[&str]| {
+        let all = text(&query(&dir, args));
+        all.split_once('\n').unwrap().1.to_owned()
+    };
+    let with = answer(&["mark release"]);
+    let without = answer(&["mark release", "--graph", "loomgraph-out/graph.json"]);
     assert!(without.contains("src/lib.rs::mark_release"), "{without}");
     assert!(!without.contains("TEXT"), "{without}");
     let passages = with
