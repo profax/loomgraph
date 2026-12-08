@@ -9,6 +9,11 @@ node function main.go::helper L20
 node function main.go::main L12-18
 node module module:go:github.com/acme/log
 node package store/
+node file store/limits.go
+node constant store/limits.go::High L8
+node constant store/limits.go::Low L8
+node constant store/limits.go::Names L5
+node constant store/limits.go::retries L4
 node file store/schema.go
 node type store/schema.go::Folders L9
 node type store/schema.go::mail_messages L5-7
@@ -51,10 +56,15 @@ edge calls main.go::main -> main.go::helper via file
 edge calls main.go::main -> store/store.go::New via path
 edge calls main.go::main -> store/store.go::Store::Save via type
 edge references main.go::main -> store/store.go::Max via path
+edge contains store/ -> store/limits.go
 edge contains store/ -> store/schema.go
 edge contains store/ -> store/store.go
 edge contains store/ -> store/typed.go
 edge contains store/ -> store/write.go
+edge contains store/limits.go -> store/limits.go::High
+edge contains store/limits.go -> store/limits.go::Low
+edge contains store/limits.go -> store/limits.go::Names
+edge contains store/limits.go -> store/limits.go::retries
 edge contains store/schema.go -> store/schema.go::Folders
 edge contains store/schema.go -> store/schema.go::mail_messages
 edge contains store/schema.go -> store/schema.go::schema
