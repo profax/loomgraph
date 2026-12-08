@@ -93,6 +93,14 @@ jobs:
           got=$("$program" --version)
           test "$got" = "loomgraph ${GITHUB_REF_NAME#v}" || { echo "the build says '$got', the tag is $GITHUB_REF_NAME"; exit 1; }
           "$program" explain loomgraph/src/extract.rs
+      # The C runtime is linked in: a clean Windows has no VCRUNTIME140.dll,
+      # and the runner has one, so the step above passes without it
+      - if: runner.os == 'Windows'
+        name: The build needs no Visual C++ runtime
+        run: |
+          program="target/$TARGET/release/loomgraph.exe"
+          grep -qai 'kernel32\.dll' "$program" || { echo "no imports found in $program: the check is blind"; exit 1; }
+          if grep -aoi 'vcruntime[0-9_]*\.dll' "$program"; then exit 1; fi
       - name: Pack with its checksum
         run: |
           name="loomgraph-${GITHUB_REF_NAME#v}-$TARGET"
