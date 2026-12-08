@@ -170,8 +170,11 @@ or inheritance between definitions says what it rests on, `via`: the
 `type` of the value, a written qualifier (`path`), an `import`, or only
 the one definition by that name in the same `file`, an `imported-file`,
 the `folder` or the whole `tree`, which is where the graph errs most.
-`query` and `path` show it too, and `graph.json` keeps it. `path` follows the
-edges' direction, as a call or an import goes, and may step from a
+`query` and `path` show it too, and `graph.json` keeps it. `path` looks first
+for a chain of calls, reads, inheritance and runs, however long: that one
+file holds two functions says less than the calls between them. Without
+such a chain it follows every
+edge's direction, as an import goes, and may step from a
 definition up to the file that holds it; when no such path exists, it says
 so and gives the shortest path in any direction that does not pass through
 a hub, a node with more links than 99% of the graph and at least 50. It

@@ -203,8 +203,27 @@ pub struct Route<'g> {
     pub follows_direction: bool,
 }
 
-/// The shortest path from one node to another. It first follows the edges'
-/// direction, the way a call or an import goes; it may also go from a
+/// The links by which one piece of code uses another. A chain of them says
+/// how two definitions connect; that a file holds both, or imports the
+/// other's file, says only that they may.
+const USES: &[&str] = &["calls", "references", "implements", "inherits", "runs"];
+
+/// Which edges a search for a path may take.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Ways {
+    /// Only [`USES`], in their direction.
+    Uses,
+    /// Every edge in its direction, and from a definition up to its file.
+    Directed,
+    /// Every edge, either way, but not through a hub.
+    Any,
+}
+
+/// The shortest path from one node to another. It first looks for a chain
+/// of uses, such as calls, in their direction: two definitions of one file
+/// are always two steps apart through the file, which would hide the calls
+/// between them. Then it takes every edge in its direction, an import
+/// included, and may also go from a
 /// definition up to its file, since a definition is reached through what
 /// holds it. If no such path exists, it looks again in any direction, but
 /// then doesn't pass through a hub. It never passes through a module from
@@ -231,15 +250,20 @@ pub fn path(graph: &Graph, from: usize, to: usize) -> Option<Route<'_>> {
         degree[t] += 1;
     }
     let hub = hub_limit(&degree);
-    for follows_direction in [true, false] {
+    for ways in [Ways::Uses, Ways::Directed, Ways::Any] {
+        let follows_direction = ways != Ways::Any;
         let mut adjacent: Vec<Vec<Step>> = vec![vec![]; graph.nodes.len()];
         for &(s, t, edge) in &ends {
+            let relation = edge.relation.as_str();
+            if ways == Ways::Uses && !USES.contains(&relation) {
+                continue;
+            }
             adjacent[s].push(Step {
                 node: t,
                 edge: Some(edge),
                 forward: true,
             });
-            if !follows_direction || edge.relation == "contains" {
+            if !follows_direction || relation == "contains" {
                 adjacent[t].push(Step {
                     node: s,
                     edge: Some(edge),

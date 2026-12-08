@@ -376,8 +376,8 @@ fn tools() -> Value {
         {
             "name": "path",
             "title": "Path between two nodes",
-            "description": "The shortest chain of calls, imports and links from one node to \
-    another: how one part of the project reaches another. Nodes are named as for `explain`.",
+            "description": "How one part of the project reaches another: the chain of calls \
+    between two nodes, else the shortest way through imports, files and links. Nodes are named as for `explain`.",
             "inputSchema": {
                 "type": "object",
                 "properties": {

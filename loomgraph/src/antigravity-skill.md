@@ -15,7 +15,7 @@ up.
 | --- | --- |
 | `query` | A question in words: "what calls save", "how is the config loaded". The matching nodes with file and line, and the edges around them. |
 | `explain` | One node: where it is defined, what it calls, what calls it, what imports or links to it. |
-| `path` | The shortest chain of calls, imports and links from one node to another. |
+| `path` | How one node leads to another: the chain of calls between them, else the shortest way through imports, files and links. |
 
 - Spell names as the code does: `Store::save`, `save`, `tax.Rate`, or a
   file's path such as `src/store.rs`.
