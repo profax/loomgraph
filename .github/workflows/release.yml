@@ -114,10 +114,13 @@ jobs:
           exe=""
           if [ "$RUNNER_OS" = Windows ]; then exe=".exe"; fi
           mkdir dist
+          # The libraries inside the program ask for their notices in every copy
+          cargo run --locked -p checks --bin notices -- symweave "$TARGET" THIRD-PARTY-LICENSES.txt
+          cp "$(rustc --print sysroot)/share/doc/rust/COPYRIGHT-library.html" .
           for program in symweave loomgraph; do
             name="$program-$version-$TARGET"
             mkdir "$name"
-            cp LICENSE NOTICE "$name/"
+            cp LICENSE NOTICE THIRD-PARTY-LICENSES.txt COPYRIGHT-library.html "$name/"
             cp "target/$TARGET/release/symweave$exe" "$name/$program$exe"
             got=$("$name/$program$exe" --version)
             test "$got" = "$program $version" || { echo "$program in its archive says '$got'"; exit 1; }

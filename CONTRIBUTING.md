@@ -15,7 +15,10 @@ first so we can agree on the approach before you write it.
 - `DESIGN.md`: the look of the page `symweave view` writes.
 - `docs/`: what the README leaves out: installing, commands, agents, what the
   graph holds and how accuracy is measured.
-- `checks/`: tests of the repository itself.
+- `checks/`: tests of the repository itself, and `notices`, which writes the
+  licenses of the libraries built into the program for a release.
+- `licenses/`: license texts that a library doesn't ship in its package, from
+  its repository at that version. The checks name the file when one is missing.
 - `accuracy/`: the graph's calls and reads of constants against a
   compiler's SCIP index, or for Swift its index store, for the
   projects in `accuracy/projects.toml`. `cargo run --release --locked -p

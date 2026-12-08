@@ -16,6 +16,8 @@ Notable changes, newest first.
   package, unless a local of that name hides it. A `var ( … )` block and every
   name of `const a, b = 1, 2` have nodes.
 - `_` in a document is no longer linked to a Go or Rust `_` declaration.
+- Each archive carries the licenses of the libraries built into the program, in
+  `THIRD-PARTY-LICENSES.txt` and `COPYRIGHT-library.html`.
 
 ## 0.3.0 (2026-12-08)
 

@@ -351,3 +351,39 @@ fn anchors_are_the_ones_github_gives() {
     assert_eq!(anchor("Известные ограничения"), "известные-ограничения");
     assert_eq!(anchors("# a\n```\n# b\n```\n## C d"), ["a", "c-d"]);
 }
+
+/// A release stops when a library has no license text: CI tells it at the
+/// change that brings the library in.
+#[test]
+fn every_library_of_a_release_has_its_license() {
+    let release = read(".github/workflows/release.yml");
+    let targets: Vec<&str> = release
+        .lines()
+        .filter_map(|line| line.split("target: ").nth(1)?.split([' ', ',', '}']).next())
+        .collect();
+    assert!(!targets.is_empty(), "release.yml builds no archive");
+    for target in targets {
+        let file = std::env::temp_dir().join(format!("notices-{}-{target}", std::process::id()));
+        let out = Command::new(env!("CARGO_BIN_EXE_notices"))
+            .args(["symweave", target])
+            .arg(&file)
+            .current_dir(root())
+            .output()
+            .expect("notices runs");
+        let why = String::from_utf8_lossy(&out.stderr);
+        assert!(out.status.success(), "{target}: {why}");
+        let text = std::fs::read_to_string(&file).expect("the licenses");
+        std::fs::remove_file(&file).expect("the file goes away");
+        for library in ["serde_json ", "tree-sitter-lua "] {
+            assert!(text.contains(library), "{target}: no {library}");
+        }
+        // mimalloc, the C code inside a library, is built in on musl
+        for part in ["musl libc", "Daan Leijen"] {
+            assert_eq!(
+                text.contains(part),
+                target.contains("musl"),
+                "{target}: {part}"
+            );
+        }
+    }
+}

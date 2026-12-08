@@ -198,3 +198,7 @@ Graphify contributors. Code carried over from it keeps its notice; see
 ## License
 
 [Apache-2.0](LICENSE)
+
+Starting with 0.4.0, each archive also carries the licenses of the libraries
+built into the program, in `THIRD-PARTY-LICENSES.txt` and
+`COPYRIGHT-library.html`.

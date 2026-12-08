@@ -195,3 +195,6 @@ Symweave повторяет устройство
 ## Лицензия
 
 [Apache-2.0](LICENSE)
+
+Начиная с 0.4.0 в каждом архиве лежат и лицензии библиотек, встроенных в
+программу: `THIRD-PARTY-LICENSES.txt` и `COPYRIGHT-library.html`.
