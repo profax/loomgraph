@@ -8,7 +8,7 @@ root, `guide.md` next to this page and the folder `../docs/` count too.
 
 `save` and `Store` are plain words, `save()` fits two functions,
 `MissingName` names nothing, `std::fs::read` is outside the tree, `src/missing.rs` is no file,
-`*.rs` is a pattern and `~/src/lib.rs` is outside. [`src/lib.rs`](../src/lib.rs)
+`*.rs` is a pattern, `_` is a character and `~/src/lib.rs` is outside. [`src/lib.rs`](../src/lib.rs)
 is a link, not a mention.
 
 ```rust

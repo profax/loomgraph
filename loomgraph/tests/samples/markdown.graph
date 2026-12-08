@@ -18,6 +18,7 @@ node file docs/starlight.md
 node section docs/starlight.md#_top L2
 node section docs/starlight.md#steps L8
 node file src/backup.rs
+node constant src/backup.rs::_ L3
 node function src/backup.rs::save L1
 node file src/lib.rs
 node function src/lib.rs::run L1
@@ -60,6 +61,7 @@ edge contains docs/starlight.md -> docs/starlight.md#_top
 edge contains docs/starlight.md#_top -> docs/starlight.md#steps
 edge links docs/starlight.md#_top -> docs/guide.md
 edge links docs/starlight.md#steps -> docs/starlight.md#_top
+edge contains src/backup.rs -> src/backup.rs::_
 edge contains src/backup.rs -> src/backup.rs::save
 edge contains src/lib.rs -> src/lib.rs::run
 edge contains src/store.rs -> src/store.rs::Store
