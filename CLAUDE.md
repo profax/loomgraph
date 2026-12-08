@@ -1,4 +1,4 @@
-# loomgraph
+# Symweave
 
 A graph of a codebase and its documents, in Rust. Read `CONTRIBUTING.md`
 first: it has the layout, the checks to run before you push, and the

@@ -10,8 +10,8 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
 use accuracy::{Pair, Score, compare, compare_reads, read_index};
-use loomgraph::graph::Graph;
 use serde::Deserialize;
+use symweave::graph::Graph;
 
 const USAGE: &str = "usage:
   accuracy compare <index.scip> <graph.json | folder> [--source <folder>] [--prefix <folder/>] [--sample <n>]
@@ -210,7 +210,7 @@ fn show_store(store: &Path, root: &Path, at: &str) -> Result<ExitCode, String> {
 /// A `graph.json`, or the graph of a folder built here.
 fn graph_of(path: &Path) -> Result<Graph, String> {
     if path.is_dir() {
-        return Ok(loomgraph::build::build(path)?.0);
+        return Ok(symweave::build::build(path)?.0);
     }
     let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
     serde_json::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))
@@ -403,10 +403,10 @@ fn run(args: &[String]) -> Result<ExitCode, String> {
         let (score, reads) = measure(&dir, &out, &graph)?;
         println!("== {} ({})", project.name, project.language);
         report(&score, &graph, sample);
-        let (right, found) = score.callers_within(loomgraph::lookup::IMPACT_DEPTH);
+        let (right, found) = score.callers_within(symweave::lookup::IMPACT_DEPTH);
         println!(
             "callers up to {} calls away: precision {}, recall {}",
-            loomgraph::lookup::IMPACT_DEPTH,
+            symweave::lookup::IMPACT_DEPTH,
             percent(right),
             percent(found)
         );

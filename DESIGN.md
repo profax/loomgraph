@@ -1,7 +1,7 @@
 # Design
 
-The look of the page `loomgraph view` writes. The tokens live in
-`loomgraph/src/view/view.css`, in `:root` and `:root[data-theme="dark"]`;
+The look of the page `symweave view` writes. The tokens live in
+`symweave/src/view/view.css`, in `:root` and `:root[data-theme="dark"]`;
 this file names their roles and the rules around them.
 
 ## Colors

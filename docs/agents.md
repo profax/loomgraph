@@ -1,12 +1,12 @@
 # Agents
 
 ```
-loomgraph install
+symweave install
 ```
 
-connects loomgraph to the agents it finds on your computer and skips the ones
-that aren't there. Run it again if you move loomgraph or replace it by hand.
-`loomgraph uninstall` takes it all back.
+connects Symweave to the agents it finds on your computer and skips the ones
+that aren't there. Run it again if you move Symweave or replace it by hand.
+`symweave uninstall` takes it all back.
 
 | Agent | What it gets |
 | --- | --- |
@@ -17,7 +17,7 @@ that aren't there. Run it again if you move loomgraph or replace it by hand.
 ## Claude Code
 
 The plugin has Claude ask the graph before it searches files. It needs
-`loomgraph` on your `PATH`, and `install` tells you if it isn't there.
+`symweave` on your `PATH`, and `install` tells you if it isn't there.
 
 - **The skill** tells Claude when the graph answers better than a search, and
   lets it run `query`, `explain`, `path`, and `impact` without asking you.
@@ -33,7 +33,7 @@ first. Told when the session starts, it asks the graph first.
 it there. You can also get the plugin from this repository, without `install`:
 
 ```
-/plugin install loomgraph --marketplace profax/loomgraph
+/plugin install symweave --marketplace profax/symweave
 ```
 
 ## Antigravity
@@ -52,7 +52,7 @@ search either: a hook before a tool can only allow or refuse it.
 
 ## Codex, Gemini CLI, and Cursor
 
-These agents run `loomgraph mcp`. `install` adds it with `codex mcp add` and
+These agents run `symweave mcp`. `install` adds it with `codex mcp add` and
 `gemini mcp add --scope user`. For Cursor, it adds an entry to
 `~/.cursor/mcp.json` and leaves the rest of the file as it was. The server is
 named by the program's full path, so an agent started outside a shell finds it
@@ -60,5 +60,5 @@ too.
 
 ## Other agents
 
-Any agent that takes MCP servers can run `loomgraph mcp`. See
+Any agent that takes MCP servers can run `symweave mcp`. See
 [the MCP server](commands.md#mcp).

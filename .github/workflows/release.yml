@@ -73,7 +73,7 @@ jobs:
       TARGET: ${{ matrix.target }}
       RUSTFLAGS: ${{ matrix.rustflags }}
       # Tells the program which archive to update itself from
-      LOOMGRAPH_RELEASE_TARGET: ${{ matrix.target }}
+      SYMWEAVE_RELEASE_TARGET: ${{ matrix.target }}
     steps:
       # nosemgrep: github-actions-mutable-action-tag
       - uses: actions/checkout@v7
@@ -84,17 +84,17 @@ jobs:
       - run: rustup target add "$TARGET"
       - if: contains(matrix.target, 'musl')
         run: sudo apt-get update && sudo apt-get install -y musl-tools
-      - run: cargo build --release --locked -p loomgraph --target "$TARGET"
+      - run: cargo build --release --locked -p symweave --target "$TARGET"
       # CI tests other builds than these. Each one runs on its own runner:
       # musl on Linux of the same CPU, and x86_64 macOS on the Arm runner
       # through Rosetta
       - name: The build is the tagged version and reads this repository
         run: |
-          program="target/$TARGET/release/loomgraph"
+          program="target/$TARGET/release/symweave"
           if [ "$RUNNER_OS" = Windows ]; then program="$program.exe"; fi
           got=$("$program" --version)
-          test "$got" = "loomgraph ${GITHUB_REF_NAME#v}" || { echo "the build says '$got', the tag is $GITHUB_REF_NAME"; exit 1; }
-          "$program" explain loomgraph/src/extract.rs
+          test "$got" = "symweave ${GITHUB_REF_NAME#v}" || { echo "the build says '$got', the tag is $GITHUB_REF_NAME"; exit 1; }
+          "$program" explain symweave/src/extract.rs
           # This release is still a draft, so the latest one is older. A build
           # that doesn't know its archive or can't ask would never update
           "$program" update | grep "is the latest release"
@@ -103,20 +103,20 @@ jobs:
       - if: runner.os == 'Windows'
         name: The build needs no Visual C++ runtime
         run: |
-          program="target/$TARGET/release/loomgraph.exe"
+          program="target/$TARGET/release/symweave.exe"
           grep -qai 'kernel32\.dll' "$program" || { echo "no imports found in $program: the check is blind"; exit 1; }
           if grep -aoi 'vcruntime[0-9_]*\.dll' "$program"; then exit 1; fi
       - name: Pack with its checksum
         run: |
-          name="loomgraph-${GITHUB_REF_NAME#v}-$TARGET"
+          name="symweave-${GITHUB_REF_NAME#v}-$TARGET"
           mkdir "$name"
           cp LICENSE NOTICE "$name/"
           if [ "$RUNNER_OS" = Windows ]; then
-            cp "target/$TARGET/release/loomgraph.exe" "$name/"
+            cp "target/$TARGET/release/symweave.exe" "$name/"
             7z a "$name.zip" "$name" > /dev/null
             archive="$name.zip"
           else
-            cp "target/$TARGET/release/loomgraph" "$name/"
+            cp "target/$TARGET/release/symweave" "$name/"
             tar -czf "$name.tar.gz" "$name"
             archive="$name.tar.gz"
           fi

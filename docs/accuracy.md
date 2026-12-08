@@ -27,7 +27,7 @@ call loses all the callers behind it.
 
 | Project | Language | Precision | Recall | Precision, 3 calls | Recall, 3 calls |
 | --- | --- | --- | --- | --- | --- |
-| loomgraph | Rust | 99.9% | 95.6% | 100.0% | 95.2% |
+| Symweave | Rust | 99.9% | 95.6% | 100.0% | 95.2% |
 | [ripgrep](https://github.com/BurntSushi/ripgrep) | Rust | 99.8% | 84.9% | 99.1% | 76.0% |
 | [cobra](https://github.com/spf13/cobra) | Go | 99.9% | 99.5% | 100.0% | 99.5% |
 | [ky](https://github.com/sindresorhus/ky) | TypeScript | 100.0% | 100.0% | 100.0% | 100.0% |
@@ -84,7 +84,7 @@ that reads a constant the graph has a node for. A write isn't a read.
 
 | Project | Language | Precision | Recall |
 | --- | --- | --- | --- |
-| loomgraph | Rust | 100.0% | 98.5% |
+| Symweave | Rust | 100.0% | 98.5% |
 | [ripgrep](https://github.com/BurntSushi/ripgrep) | Rust | 99.4% | 97.1% |
 | [cobra](https://github.com/spf13/cobra) | Go | 100.0% | 98.0% |
 | [ky](https://github.com/sindresorhus/ky) | TypeScript | 100.0% | 100.0% |

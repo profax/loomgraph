@@ -1,4 +1,4 @@
-//! How close loomgraph's `calls` edges come to a compiler's. A SCIP index
+//! How close symweave's `calls` edges come to a compiler's. A SCIP index
 //! (`rust-analyzer scip`, `scip-typescript` and the like) lists every
 //! reference to a function as the compiler resolved it; each reference
 //! inside another function or a constant is a pair "caller calls callee",
@@ -9,9 +9,9 @@ pub mod indexstore;
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
-use loomgraph::graph::{Graph, Via};
 use protobuf::Message;
 use std::path::Path;
+use symweave::graph::{Graph, Via};
 
 use scip::types::occurrence::{Typed_enclosing_range, Typed_range};
 use scip::types::{Document, Index, MultiLineRange, Occurrence, PositionEncoding, SingleLineRange};
@@ -127,7 +127,7 @@ impl Score {
         out
     }
 
-    /// What errors add up to over several calls, as `loomgraph impact`
+    /// What errors add up to over several calls, as `symweave impact`
     /// walks them: of the callers the graph gives each function up to
     /// `steps` calls away, the share the index gives too, and the share of
     /// the index's that the graph finds.
@@ -898,7 +898,7 @@ fn constructor_of(target: &str, callees: &HashSet<String>) -> Option<String> {
 /// The graphs the tests compare with an index.
 #[cfg(test)]
 mod fixture {
-    use loomgraph::graph::{Edge, Node};
+    use symweave::graph::{Edge, Node};
 
     /// The definition `name` in `file`, at `line` from 1.
     pub(crate) fn node(file: &str, name: &str, kind: &str, line: u32) -> Node {
@@ -961,8 +961,8 @@ mod chains {
 
 #[cfg(test)]
 mod tests {
-    use loomgraph::graph::Graph;
     use scip::types::{Document, Index, Occurrence};
+    use symweave::graph::Graph;
 
     use super::compare;
     use crate::fixture::{edge, node};
@@ -1040,8 +1040,8 @@ mod tests {
 
 #[cfg(test)]
 mod reads {
-    use loomgraph::graph::Graph;
     use scip::types::{Document, Index, Occurrence};
+    use symweave::graph::Graph;
 
     use super::compare_reads;
     use crate::fixture::{edge, node};
@@ -1107,8 +1107,8 @@ mod reads {
 
 #[cfg(test)]
 mod python {
-    use loomgraph::graph::Graph;
     use scip::types::{Document, Index, Occurrence};
+    use symweave::graph::Graph;
 
     use super::compare;
     use crate::fixture::{edge, node};
@@ -1202,8 +1202,8 @@ mod typed {
 
 #[cfg(test)]
 mod kotlin {
-    use loomgraph::graph::Graph;
     use scip::types::{Document, Index, Occurrence};
+    use symweave::graph::Graph;
 
     use super::{compare, parent};
     use crate::fixture::{edge, node};
@@ -1290,8 +1290,8 @@ mod kotlin {
 
 #[cfg(test)]
 mod javascript {
-    use loomgraph::graph::{Edge, Graph};
     use scip::types::{Document, Index, Occurrence};
+    use symweave::graph::{Edge, Graph};
 
     use super::compare;
     use crate::fixture::node;

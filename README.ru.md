@@ -1,18 +1,18 @@
 [English](README.md) | **Русский**
 
-# loomgraph
+# Symweave
 
 Карта вашего кода, которую ИИ-агент спрашивает вместо того, чтобы читать файл за
 файлом: кто вызывает эту функцию, как связаны две части, что сломает правка.
 
-[![CI](https://github.com/profax/loomgraph/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/profax/loomgraph/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/profax/loomgraph)](https://github.com/profax/loomgraph/releases)
+[![CI](https://github.com/profax/symweave/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/profax/symweave/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/profax/symweave)](https://github.com/profax/symweave/releases)
 
 Одна команда показывает функцию, её код, что вызывает она и кто вызывает её. Вот
 ответ для проекта [cobra](https://github.com/spf13/cobra), с сокращениями:
 
 ```
-$ loomgraph explain legacyArgs
+$ symweave explain legacyArgs
 NODE args.go::legacyArgs (function, L28)
 
 Code:
@@ -54,7 +54,7 @@ Called by (1):
 ## Установка
 
 1. Скачайте архив для своего компьютера из
-   [последнего выпуска](https://github.com/profax/loomgraph/releases/latest):
+   [последнего выпуска](https://github.com/profax/symweave/releases/latest):
 
    | Система | Процессор | Чем кончается имя архива |
    | --- | --- | --- |
@@ -68,23 +68,23 @@ Called by (1):
    с архивом:
 
    ```
-   tar -xzf loomgraph-*.tar.gz
+   tar -xzf symweave-*.tar.gz
    mkdir -p ~/.local/bin
-   mv loomgraph-*/loomgraph ~/.local/bin/
+   mv symweave-*/symweave ~/.local/bin/
    ```
 
    В Windows нажмите на архив правой кнопкой, выберите **Извлечь все**,
-   перенесите `loomgraph.exe` в папку вроде `C:\Users\you\bin` и добавьте эту
+   перенесите `symweave.exe` в папку вроде `C:\Users\you\bin` и добавьте эту
    папку в `Path` в окне **Изменение переменных среды текущего пользователя**.
 
-3. Откройте новый терминал и подключите loomgraph к своим агентам:
+3. Откройте новый терминал и подключите Symweave к своим агентам:
 
    ```
-   loomgraph install
+   symweave install
    ```
 
 Что-то не получилось или хотите собрать из исходного кода? Смотрите
-[Installing loomgraph](docs/install.md). Эта и другие подробные страницы написаны
+[Installing Symweave](docs/install.md). Эта и другие подробные страницы написаны
 по-английски.
 
 ## Первые шаги
@@ -97,7 +97,7 @@ Antigravity узнают о графе в начале сессии, остал�
 построится сам:
 
 ```
-loomgraph query "how are orders saved"
+symweave query "how are orders saved"
 ```
 
 Если знаете имена из кода, называйте их: `OrderClient` найдёт больше, чем «клиент
@@ -107,17 +107,17 @@ loomgraph query "how are orders saved"
 
 | Команда | Что делает |
 | --- | --- |
-| `loomgraph query "<вопрос>"` | Находит код и документы, о которых вопрос |
-| `loomgraph explain <имя>` | Показывает определение, его код и всё, что с ним связано |
-| `loomgraph path <a> <b>` | Показывает, как связаны две части кода |
-| `loomgraph impact <имя>` | Показывает, что заденет правка, вместе с тестами и документами |
-| `loomgraph view` | Записывает граф веб-страницей, которую можно смотреть без сети |
-| `loomgraph status` | Показывает, что есть в графе и какие файлы не прочитаны |
-| `loomgraph link-docs` | Спрашивает модель, о каком коде каждый раздел документов |
-| `loomgraph build [папка]` | Строит граф папки, под git или нет |
-| `loomgraph mcp` | Запускает сервер MCP, к которому подключаются агенты |
-| `loomgraph install`, `uninstall` | Подключает loomgraph к агентам или отключает |
-| `loomgraph update` | Обновляет loomgraph сейчас |
+| `symweave query "<вопрос>"` | Находит код и документы, о которых вопрос |
+| `symweave explain <имя>` | Показывает определение, его код и всё, что с ним связано |
+| `symweave path <a> <b>` | Показывает, как связаны две части кода |
+| `symweave impact <имя>` | Показывает, что заденет правка, вместе с тестами и документами |
+| `symweave view` | Записывает граф веб-страницей, которую можно смотреть без сети |
+| `symweave status` | Показывает, что есть в графе и какие файлы не прочитаны |
+| `symweave link-docs` | Спрашивает модель, о каком коде каждый раздел документов |
+| `symweave build [папка]` | Строит граф папки, под git или нет |
+| `symweave mcp` | Запускает сервер MCP, к которому подключаются агенты |
+| `symweave install`, `uninstall` | Подключает Symweave к агентам или отключает |
+| `symweave update` | Обновляет Symweave сейчас |
 
 Параметры, коды выхода и то, как складывается ответ, описаны в
 [Commands in detail](docs/commands.md). Что `install` настраивает каждому агенту,
@@ -144,7 +144,7 @@ loomgraph query "how are orders saved"
 
 | Проект | Язык | Точность | Полнота |
 | --- | --- | --- | --- |
-| loomgraph | Rust | 99,9% | 95,6% |
+| Symweave | Rust | 99,9% | 95,6% |
 | [ripgrep](https://github.com/BurntSushi/ripgrep) | Rust | 99,8% | 84,9% |
 | [cobra](https://github.com/spf13/cobra) | Go | 99,9% | 99,5% |
 | [ky](https://github.com/sindresorhus/ky) | TypeScript | 100,0% | 100,0% |
@@ -160,7 +160,7 @@ loomgraph query "how are orders saved"
 
 ## Приватность
 
-loomgraph работает на вашем компьютере и не собирает данных об использовании. В
+Symweave работает на вашем компьютере и не собирает данных об использовании. В
 сеть она выходит только за двумя вещами:
 
 - **Обновления.** Раз в день она спрашивает у GitHub последний выпуск. О вас и
@@ -170,14 +170,14 @@ loomgraph работает на вашем компьютере и не соби
   кодом не отправляются.
 
 Сам агент отправляет полученные ответы своей модели, как и файлы, которые читает.
-Всё, что loomgraph читает и пишет, перечислено в [SECURITY.md](SECURITY.md).
+Всё, что Symweave читает и пишет, перечислено в [SECURITY.md](SECURITY.md).
 
 ## Обновления
 
 Программа из выпуска обновляется сама: раз в день, когда агент начинает сессию,
 она скачивает новый выпуск, если он есть, и сверяет его с контрольной суммой.
-Отключить это можно переменной `LOOMGRAPH_NO_UPDATE=1`. Обновить вручную можно
-всегда: `loomgraph update`.
+Отключить это можно переменной `SYMWEAVE_NO_UPDATE=1`. Обновить вручную можно
+всегда: `symweave update`.
 
 ## Участие
 
@@ -187,7 +187,7 @@ loomgraph работает на вашем компьютере и не соби
 
 ## Благодарности
 
-loomgraph повторяет устройство
+Symweave повторяет устройство
 [Graphify](https://github.com/Graphify-Labs/graphify), авторы Safi Shamsi и
 участники Graphify. Перенесённый из него код сохраняет уведомление, см.
 [NOTICE](NOTICE).

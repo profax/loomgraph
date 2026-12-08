@@ -6,12 +6,12 @@
         "hooks": [
           {
             "type": "command",
-            "command": "loomgraph hook session-start",
+            "command": "symweave hook session-start",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "loomgraph hook refresh",
+            "command": "symweave hook refresh",
             "async": true,
             "timeout": 300
           }
@@ -24,7 +24,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "loomgraph hook pre-tool-use",
+            "command": "symweave hook pre-tool-use",
             "timeout": 10
           }
         ]

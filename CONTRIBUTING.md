@@ -5,14 +5,14 @@ first so we can agree on the approach before you write it.
 
 ## Layout
 
-- `loomgraph/`: the program.
-- `loomgraph/queries/`: the tree-sitter queries, one or more for each
-  language; `loomgraph/queries/README.md` lists the capture names the
+- `symweave/`: the program.
+- `symweave/queries/`: the tree-sitter queries, one or more for each
+  language; `symweave/queries/README.md` lists the capture names the
   program reads.
 - `plugin/` and `.claude-plugin/`: the Claude Code plugin and the
   marketplace that names it. The program carries a copy of them, so a
-  change there changes what `loomgraph install` writes.
-- `DESIGN.md`: the look of the page `loomgraph view` writes.
+  change there changes what `symweave install` writes.
+- `DESIGN.md`: the look of the page `symweave view` writes.
 - `docs/`: what the README leaves out: installing, commands, agents, what the
   graph holds and how accuracy is measured.
 - `checks/`: tests of the repository itself.
@@ -51,23 +51,23 @@ the full history.
 
 ## Adding a language
 
-- `loomgraph/Cargo.toml` and `Cargo.lock`: the grammar's crate.
-- `loomgraph/src/lang.rs`: a variant of `Lang`, in `Lang::ALL` and its
+- `symweave/Cargo.toml` and `Cargo.lock`: the grammar's crate.
+- `symweave/src/lang.rs`: a variant of `Lang`, in `Lang::ALL` and its
   length, at the place `index` gives it; the extensions in `Lang::of`;
   `name`, `grammar` and `source`; and the switches that apply to it
   (`ecma`, `reaches`, `sourced`, `reads_in_file`, `local_functions`,
   `script_functions`, `lexical`, `implicit_this`).
-- `loomgraph/queries/<lang>.scm`: the query, with the capture names of
-  `loomgraph/queries/README.md`.
-- `loomgraph/src/receiver/`: for typed values, an arm in `receiver::of` and,
+- `symweave/queries/<lang>.scm`: the query, with the capture names of
+  `symweave/queries/README.md`.
+- `symweave/src/receiver/`: for typed values, an arm in `receiver::of` and,
   if needed, a module of its own.
-- `loomgraph/src/extract.rs`: for what a query can't say, a reader of its
+- `symweave/src/extract.rs`: for what a query can't say, a reader of its
   own, called where the other languages' are.
-- `loomgraph/src/resolve/imports.rs`: an arm in `import` that says which
+- `symweave/src/resolve/imports.rs`: an arm in `import` that says which
   file or files an import of this language names.
-- `loomgraph/tests/samples/<lang>/`, `loomgraph/tests/samples/<lang>.graph`
-  and a test in `loomgraph/tests/languages.rs`: a sample project and the
-  graph it must give, written with `LOOMGRAPH_BLESS=1`; read the diff of the
+- `symweave/tests/samples/<lang>/`, `symweave/tests/samples/<lang>.graph`
+  and a test in `symweave/tests/languages.rs`: a sample project and the
+  graph it must give, written with `SYMWEAVE_BLESS=1`; read the diff of the
   `.graph` file line by line before committing it.
 - `README.md` and `README.ru.md` ("Languages"), `docs/graph.md` and
   `CHANGELOG.md`.
@@ -76,7 +76,7 @@ the full history.
 
 ## Releasing
 
-Raise the version in `loomgraph/Cargo.toml`, `Cargo.lock` and
+Raise the version in `symweave/Cargo.toml`, `Cargo.lock` and
 `plugin/.claude-plugin/plugin.json`, and add the section to the top of
 `CHANGELOG.md`, with "(unreleased)" after the version until the release;
 `cargo test --workspace --locked` fails while any of them disagree. When you

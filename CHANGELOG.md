@@ -2,8 +2,10 @@
 
 Notable changes, newest first.
 
-## 0.3.1 (unreleased)
+## 0.4.0 (unreleased)
 
+- loomgraph is now Symweave, and the command is `symweave`: another code graph
+  for agents already had the old name.
 - Go: a constant or variable read by its bare name is linked, anywhere in its
   package, unless a local of that name hides it. A `var ( … )` block and every
   name of `const a, b = 1, 2` have nodes.

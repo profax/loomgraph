@@ -5,7 +5,7 @@ The graph comes from parsing your files with
 is in it. The same files, with the same answers kept from `link-docs`, give the
 same bytes in `graph.json`.
 
-loomgraph reads the files that `.gitignore`, `.ignore`, and your global git ignore
+Symweave reads the files that `.gitignore`, `.ignore`, and your global git ignore
 file don't exclude. Every file is a node. Code also gives:
 
 - **nodes** for its functions, methods, types, and constants
@@ -89,5 +89,5 @@ shell, Node.js, Ruby, PHP, Lua, Elixir, and PowerShell.
 The goal is every language that
 [Graphify](https://github.com/Graphify-Labs/graphify) reads, and a few it doesn't,
 such as Nix. Each language comes with a sample project and the graph it must give,
-in `loomgraph/tests/samples/`. To add one, see
+in `symweave/tests/samples/`. To add one, see
 [CONTRIBUTING.md](../CONTRIBUTING.md#adding-a-language).

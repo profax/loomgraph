@@ -60,4 +60,4 @@ jobs:
         with:
           persist-credentials: false
       - run: rustup toolchain install
-      - run: cargo run --release --locked -p accuracy -- run --check loomgraph
+      - run: cargo run --release --locked -p accuracy -- run --check symweave

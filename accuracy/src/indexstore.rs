@@ -6,8 +6,8 @@
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
-use loomgraph::graph::Graph;
 use scip::types::PositionEncoding;
+use symweave::graph::Graph;
 
 use crate::{Lifted, Nodes, Score, graph_pairs, is_call};
 
@@ -674,7 +674,7 @@ mod tests {
     use std::collections::HashMap;
     use std::path::{Path, PathBuf};
 
-    use loomgraph::graph::Graph;
+    use symweave::graph::Graph;
 
     use super::{File, Occurrence, Symbol, kind, role, score};
     use crate::fixture::{edge, node};

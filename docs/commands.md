@@ -1,6 +1,6 @@
 # Commands in detail
 
-`loomgraph help <command>` lists the options of a command. This page explains
+`symweave help <command>` lists the options of a command. This page explains
 what the answers are made of.
 
 ## When the graph is built
@@ -8,7 +8,7 @@ what the answers are made of.
 `query`, `explain`, `path`, `impact`, and `view` don't need `build` first. They
 use the graph of the nearest folder, the current one or one above it, that has a
 graph or a `.git`. They build the graph when it's missing, when a file was added,
-removed, or saved since, or when loomgraph itself changed. A file loomgraph
+removed, or saved since, or when Symweave itself changed. A file Symweave
 doesn't read, such as a log, counts only by its path, so a growing log doesn't
 cause a new build.
 
@@ -20,7 +20,7 @@ again, so the graph is the same as one built from nothing. With 1,500 files, the
 check takes about 0.1 seconds, a build from nothing about 2 seconds, and a build
 after one file was saved about 0.5 seconds.
 
-Everything is kept in `loomgraph-out/`, which has its own `.gitignore`, so git
+Everything is kept in `symweave-out/`, which has its own `.gitignore`, so git
 leaves it alone:
 
 | File | What it holds |
@@ -42,7 +42,7 @@ leaves it alone:
 - a file's path: `src/store.rs`
 - its full id: `src/store.rs::Store::save`
 
-If a name fits several nodes, loomgraph lists them. If it fits none, loomgraph
+If a name fits several nodes, Symweave lists them. If it fits none, Symweave
 lists close ones, if there are any.
 
 ## What a link rests on
@@ -142,7 +142,7 @@ documents is about, and adds those links to the graph. `explain` shows them as
 
 **How it asks.** It runs Claude Code's own program, `claude`, signed in as you
 are: with your Claude subscription, or with your API key if `ANTHROPIC_API_KEY`
-is set. If the program has another name, put it in `LOOMGRAPH_CLAUDE`. Each call
+is set. If the program has another name, put it in `SYMWEAVE_CLAUDE`. Each call
 runs in a new folder of its own with no tools, settings, hooks, or MCP servers, so
 nothing written in a document can make the model act. On Linux and macOS, only
 you can open that folder.

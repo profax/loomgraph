@@ -8,30 +8,30 @@ use std::process::Command;
 
 /// The only files written in Russian: the Russian README, and the words a
 /// Russian question is searched without.
-const RUSSIAN: &[&str] = &["README.ru.md", "loomgraph/src/stopwords-ru.txt"];
+const RUSSIAN: &[&str] = &["README.ru.md", "symweave/src/stopwords-ru.txt"];
 
 /// Cyrillic that belongs where it is: `(file, text)`. The link to the
 /// Russian README, and Russian words the tests of word matching and
 /// anchors take as examples.
 const CYRILLIC_DATA: &[(&str, &str)] = &[
     ("README.md", "Русский"),
-    ("loomgraph/src/query.rs", "сессию"),
-    ("loomgraph/src/query.rs", "сессии"),
-    ("loomgraph/src/query.rs", "проекты"),
-    ("loomgraph/src/query.rs", "проектов"),
-    ("loomgraph/src/query.rs", "решает"),
-    ("loomgraph/src/query.rs", "решение"),
-    ("loomgraph/src/doc.rs", "Что берём и что нет"),
-    ("loomgraph/src/doc.rs", "что-берём-и-что-нет"),
+    ("symweave/src/query.rs", "сессию"),
+    ("symweave/src/query.rs", "сессии"),
+    ("symweave/src/query.rs", "проекты"),
+    ("symweave/src/query.rs", "проектов"),
+    ("symweave/src/query.rs", "решает"),
+    ("symweave/src/query.rs", "решение"),
+    ("symweave/src/doc.rs", "Что берём и что нет"),
+    ("symweave/src/doc.rs", "что-берём-и-что-нет"),
     (
-        "loomgraph/tests/samples/comments/src/lib.rs",
+        "symweave/tests/samples/comments/src/lib.rs",
         "Ограничение частоты: ключ по адресу клиента.",
     ),
     (
-        "loomgraph/tests/samples/comments.graph",
+        "symweave/tests/samples/comments.graph",
         "ограничение частоты ключ адресу клиента",
     ),
-    ("loomgraph/tests/languages.rs", "ключ по адресу клиента"),
+    ("symweave/tests/languages.rs", "ключ по адресу клиента"),
 ];
 
 /// Home folders the examples and the test data are allowed to name.
@@ -203,15 +203,15 @@ fn package_version(manifest: &str) -> Option<String> {
 /// The newest entry of the changelog names the program's version.
 #[test]
 fn the_changelog_names_the_version() {
-    let version = package_version(&read("loomgraph/Cargo.toml"))
-        .expect("loomgraph/Cargo.toml has a [package] version");
+    let version = package_version(&read("symweave/Cargo.toml"))
+        .expect("symweave/Cargo.toml has a [package] version");
     let newest = read("CHANGELOG.md")
         .lines()
         .find_map(|line| line.strip_prefix("## "))
         .and_then(|heading| heading.split_whitespace().next())
         .unwrap_or_default()
         .to_owned();
-    assert_eq!(newest, version, "CHANGELOG.md against loomgraph/Cargo.toml");
+    assert_eq!(newest, version, "CHANGELOG.md against symweave/Cargo.toml");
 }
 
 /// The anchor GitHub gives a Markdown heading: lower case, spaces as
@@ -330,7 +330,7 @@ fn accuracy_is_the_same_in_every_document() {
     let rows = |name: &str| -> Vec<Vec<String>> {
         let text = read(name).replace(',', ".");
         text.lines()
-            .skip_while(|l| !l.starts_with("| loomgraph | Rust |"))
+            .skip_while(|l| !l.starts_with("| Symweave | Rust |"))
             .take_while(|l| l.starts_with('|'))
             .map(|l| l.split('|').skip(1).take(4).map(str::to_owned).collect())
             .collect()
@@ -347,7 +347,7 @@ fn anchors_are_the_ones_github_gives() {
         anchor("What it reads and writes"),
         "what-it-reads-and-writes"
     );
-    assert_eq!(anchor("Install `loomgraph`"), "install-loomgraph");
+    assert_eq!(anchor("Install `symweave`"), "install-symweave");
     assert_eq!(anchor("Известные ограничения"), "известные-ограничения");
     assert_eq!(anchors("# a\n```\n# b\n```\n## C d"), ["a", "c-d"]);
 }

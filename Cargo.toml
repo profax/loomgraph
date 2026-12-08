@@ -1,5 +1,5 @@
 [workspace]
-members = ["accuracy", "checks", "loomgraph"]
+members = ["accuracy", "checks", "symweave"]
 resolver = "3"
 
 [workspace.package]
@@ -7,7 +7,7 @@ edition = "2024"
 # The release in rust-toolchain.toml: the only one the checks run on
 rust-version = "1.100"
 license = "Apache-2.0"
-repository = "https://github.com/profax/loomgraph"
+repository = "https://github.com/profax/symweave"
 
 [workspace.lints.clippy]
 pedantic = { level = "warn", priority = -1 }

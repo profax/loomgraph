@@ -1,19 +1,19 @@
 **English** | [Русский](README.ru.md)
 
-# loomgraph
+# Symweave
 
 A map of your codebase that coding agents can ask instead of reading file after
 file: what calls this function, how two parts connect, what a change would
 break.
 
-[![CI](https://github.com/profax/loomgraph/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/profax/loomgraph/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/profax/loomgraph)](https://github.com/profax/loomgraph/releases)
+[![CI](https://github.com/profax/symweave/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/profax/symweave/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/profax/symweave)](https://github.com/profax/symweave/releases)
 
 One command shows a function, its code, what it calls, and what calls it. Here
 it is in [cobra](https://github.com/spf13/cobra), shortened:
 
 ```
-$ loomgraph explain legacyArgs
+$ symweave explain legacyArgs
 NODE args.go::legacyArgs (function, L28)
 
 Code:
@@ -56,7 +56,7 @@ Called by (1):
 ## Install
 
 1. Download the archive for your computer from the
-   [latest release](https://github.com/profax/loomgraph/releases/latest):
+   [latest release](https://github.com/profax/symweave/releases/latest):
 
    | System | Processor | Archive name ends with |
    | --- | --- | --- |
@@ -70,23 +70,23 @@ Called by (1):
    this in the folder with the archive:
 
    ```
-   tar -xzf loomgraph-*.tar.gz
+   tar -xzf symweave-*.tar.gz
    mkdir -p ~/.local/bin
-   mv loomgraph-*/loomgraph ~/.local/bin/
+   mv symweave-*/symweave ~/.local/bin/
    ```
 
    On Windows, right-click the archive, choose **Extract All**, move
-   `loomgraph.exe` to a folder such as `C:\Users\you\bin`, and add that folder
+   `symweave.exe` to a folder such as `C:\Users\you\bin`, and add that folder
    to `Path` in **Edit environment variables for your account**.
 
-3. Open a new terminal and connect loomgraph to your agents:
+3. Open a new terminal and connect Symweave to your agents:
 
    ```
-   loomgraph install
+   symweave install
    ```
 
 Something didn't work, or you'd rather build from source? See
-[Installing loomgraph](docs/install.md).
+[Installing Symweave](docs/install.md).
 
 ## First steps
 
@@ -98,7 +98,7 @@ You can ask the graph yourself, too. Run this anywhere in the repository; the
 graph builds itself:
 
 ```
-loomgraph query "how are orders saved"
+symweave query "how are orders saved"
 ```
 
 Use the names from your code when you know them: `OrderClient` finds more than
@@ -108,17 +108,17 @@ Use the names from your code when you know them: `OrderClient` finds more than
 
 | Command | What it does |
 | --- | --- |
-| `loomgraph query "<question>"` | Finds the code and documents a question is about |
-| `loomgraph explain <name>` | Shows a definition, its code, and everything linked to it |
-| `loomgraph path <a> <b>` | Shows how two parts of the code connect |
-| `loomgraph impact <name>` | Shows what a change would touch, including tests and documents |
-| `loomgraph view` | Writes the graph as a web page you can browse offline |
-| `loomgraph status` | Shows what's in the graph and which files weren't read |
-| `loomgraph link-docs` | Asks a model which code each section of your documents is about |
-| `loomgraph build [folder]` | Builds the graph of a folder, in git or not |
-| `loomgraph mcp` | Runs the MCP server that agents connect to |
-| `loomgraph install`, `uninstall` | Connects loomgraph to your agents, or disconnects it |
-| `loomgraph update` | Updates loomgraph now |
+| `symweave query "<question>"` | Finds the code and documents a question is about |
+| `symweave explain <name>` | Shows a definition, its code, and everything linked to it |
+| `symweave path <a> <b>` | Shows how two parts of the code connect |
+| `symweave impact <name>` | Shows what a change would touch, including tests and documents |
+| `symweave view` | Writes the graph as a web page you can browse offline |
+| `symweave status` | Shows what's in the graph and which files weren't read |
+| `symweave link-docs` | Asks a model which code each section of your documents is about |
+| `symweave build [folder]` | Builds the graph of a folder, in git or not |
+| `symweave mcp` | Runs the MCP server that agents connect to |
+| `symweave install`, `uninstall` | Connects Symweave to your agents, or disconnects it |
+| `symweave update` | Updates Symweave now |
 
 [Commands in detail](docs/commands.md) covers the options, the exit codes, and
 how answers are put together. [Agents](docs/agents.md) explains what `install`
@@ -146,7 +146,7 @@ the index's calls that the graph finds.
 
 | Project | Language | Precision | Recall |
 | --- | --- | --- | --- |
-| loomgraph | Rust | 99.9% | 95.6% |
+| Symweave | Rust | 99.9% | 95.6% |
 | [ripgrep](https://github.com/BurntSushi/ripgrep) | Rust | 99.8% | 84.9% |
 | [cobra](https://github.com/spf13/cobra) | Go | 99.9% | 99.5% |
 | [ky](https://github.com/sindresorhus/ky) | TypeScript | 100.0% | 100.0% |
@@ -162,7 +162,7 @@ the numbers and the command to run it yourself.
 
 ## Privacy
 
-loomgraph runs on your computer and doesn't collect usage data. It goes online
+Symweave runs on your computer and doesn't collect usage data. It goes online
 only for two things:
 
 - **Updates.** It asks GitHub for the latest release once a day. Nothing about
@@ -172,15 +172,15 @@ only for two things:
   Claude Code. Your code files aren't sent.
 
 Your agent does send the answers it gets to its own model, just as it does with
-the files it reads. [SECURITY.md](SECURITY.md) lists everything loomgraph reads
+the files it reads. [SECURITY.md](SECURITY.md) lists everything Symweave reads
 and writes.
 
 ## Updates
 
 A program from a release updates itself: once a day, when an agent starts a
 session, it downloads a newer release if there is one and checks it against its
-checksum. To turn that off, set `LOOMGRAPH_NO_UPDATE=1`. You can always update
-by hand with `loomgraph update`.
+checksum. To turn that off, set `SYMWEAVE_NO_UPDATE=1`. You can always update
+by hand with `symweave update`.
 
 ## Contributing
 
@@ -190,7 +190,7 @@ privately, as described in [SECURITY.md](SECURITY.md).
 
 ## Credits
 
-loomgraph follows the design of
+Symweave follows the design of
 [Graphify](https://github.com/Graphify-Labs/graphify) by Safi Shamsi and the
 Graphify contributors. Code carried over from it keeps its notice; see
 [NOTICE](NOTICE).

@@ -8,7 +8,7 @@
 # code changes under the floors, so they sit half a point below its numbers.
 
 [[project]]
-name = "loomgraph"
+name = "symweave"
 language = "Rust"
 index = "rust-analyzer scip . --output {out}"
 precision = 0.994

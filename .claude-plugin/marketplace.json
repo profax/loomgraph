@@ -1,5 +1,5 @@
 {
-  "name": "loomgraph",
+  "name": "symweave",
   "owner": {
     "name": "Oleg Smirnov",
     "url": "https://github.com/profax"
@@ -9,7 +9,7 @@
   },
   "plugins": [
     {
-      "name": "loomgraph",
+      "name": "symweave",
       "source": "./plugin",
       "description": "Claude asks the project's code graph before searching files: where things are defined, what calls what, how two parts connect. The graph builds itself in any git repository."
     }
