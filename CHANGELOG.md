@@ -7,6 +7,7 @@ Notable changes, newest first.
 - Go: a constant or variable read by its bare name is linked, anywhere in its
   package, unless a local of that name hides it. A `var ( … )` block and every
   name of `const a, b = 1, 2` have nodes.
+- `_` in a document is no longer linked to a Go or Rust `_` declaration.
 
 ## 0.3.0 (2026-12-08)
 

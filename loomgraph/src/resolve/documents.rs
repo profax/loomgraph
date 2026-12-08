@@ -202,7 +202,8 @@ impl Names {
     /// exactly one definition fits: by its name or the end of its id first,
     /// else by a name qualified with its owner, file or folder. A plain word
     /// (`build`, `Windows`, `INFO`) is too often a command, a product or a
-    /// value that one definition happens to share.
+    /// value that one definition happens to share, and `_` a character: Go and
+    /// Rust declare it to name nothing.
     fn find(&self, nodes: &[Node], text: &str) -> Option<String> {
         let name = text.trim();
         let (name, called) = match name.strip_suffix("()") {
@@ -220,7 +221,8 @@ impl Names {
         let own = parts[parts.len() - 1];
         let humped =
             own.chars().any(char::is_lowercase) && own.chars().skip(1).any(char::is_uppercase);
-        let code_shaped = called || parts.len() > 1 || own.contains('_') || humped;
+        let snake = own.contains('_') && own.chars().any(char::is_alphanumeric);
+        let code_shaped = called || parts.len() > 1 || snake || humped;
         if !code_shaped {
             return None;
         }
