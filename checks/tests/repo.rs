@@ -42,6 +42,13 @@ const SIGNATURES: &[&str] = &["Co-Authored-By", "Generated with", "\u{1f916}"];
 
 const THIS_FILE: &str = "checks/tests/repo.rs";
 
+/// The tracked files that aren't text.
+const BINARY: &[&str] = &[
+    "docs/readme/header.en.png",
+    "docs/readme/header.ru.png",
+    "docs/readme/social.png",
+];
+
 fn root() -> &'static Path {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
@@ -75,7 +82,8 @@ fn tracked() -> Vec<(String, String)> {
     let mut files = vec![];
     let mut unread = vec![];
     for name in listed.split('\0') {
-        if name.is_empty() || name == THIS_FILE || deleted.contains(&name) {
+        if name.is_empty() || name == THIS_FILE || BINARY.contains(&name) || deleted.contains(&name)
+        {
             continue;
         }
         match std::fs::read_to_string(root().join(name)) {
@@ -255,7 +263,7 @@ fn links_after(text: &str, prefix: &str) -> Vec<String> {
         .collect()
 }
 
-/// The two READMEs link to each other on their first line, and a link to a
+/// The two READMEs link to each other above the header picture, and a link to a
 /// part of a README lands on the one heading of that part: GitHub gives a
 /// repeated heading the anchor of the first one.
 #[test]
@@ -263,9 +271,9 @@ fn readmes_link_to_each_other_and_to_one_heading() {
     let mut wrong = vec![];
     for (readme, other) in [("README.md", "README.ru.md"), ("README.ru.md", "README.md")] {
         let text = read(readme);
-        let first = text.lines().next().unwrap_or_default();
-        if !first.contains(&format!("]({other})")) {
-            wrong.push(format!("{readme}: the first line doesn't link to {other}"));
+        let above = text.split("<img ").next().unwrap_or_default();
+        if above == text || !above.contains(&format!("]({other})")) {
+            wrong.push(format!("{readme}: no link to {other} above the header"));
         }
         let found = anchors(&text);
         for (n, name) in found.iter().enumerate() {

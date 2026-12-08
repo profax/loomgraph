@@ -1,6 +1,10 @@
+<div align="center">
+
 **English** | [Русский](README.ru.md)
 
-# Symweave
+<img src="docs/readme/header.en.png" alt="Symweave. A map of your code that coding agents can ask">
+
+</div>
 
 A map of your codebase that coding agents can ask instead of reading file after
 file: what calls this function, how two parts connect, what a change would
