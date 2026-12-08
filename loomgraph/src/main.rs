@@ -358,16 +358,22 @@ fn open(graph: Option<PathBuf>) -> Result<(Graph, String), String> {
     Ok((loaded, shown(&path)))
 }
 
+/// The project here, whose files an answer may quote; none when `--graph`
+/// names the graph: the files it was built from may be gone.
+fn project_of(graph: Option<&PathBuf>) -> Result<Option<PathBuf>, String> {
+    match graph {
+        Some(_) => Ok(None),
+        None => fresh::project(Path::new(".")).map(Some),
+    }
+}
+
 fn run_query(
     question: &str,
     graph: Option<PathBuf>,
     options: Options,
     json: bool,
 ) -> Result<(), Exit> {
-    let root = match &graph {
-        Some(_) => None,
-        None => Some(fresh::project(Path::new("."))?),
-    };
+    let root = project_of(graph.as_ref())?;
     let (graph, shown) = open(graph)?;
     let reply = answer::ask(&graph, root.as_deref(), question, options, &shown, json);
     print!("{}", reply.text);
@@ -379,8 +385,12 @@ fn run_query(
 }
 
 fn run_explain(name: &str, graph: Option<PathBuf>, budget: usize, json: bool) -> Result<(), Exit> {
+    let root = project_of(graph.as_ref())?;
     let (graph, shown) = open(graph)?;
-    print!("{}", answer::explain(&graph, name, budget, &shown, json)?);
+    print!(
+        "{}",
+        answer::explain(&graph, root.as_deref(), name, budget, &shown, json)?
+    );
     Ok(())
 }
 

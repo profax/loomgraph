@@ -1,29 +1,29 @@
 node module module:php:Psr
 node file src/Core/Base.php
-node type src/Core/Base.php::Base L5
-node method src/Core/Base.php::Base::log L9
-node interface src/Core/Base.php::Named L20
-node interface src/Core/Base.php::Plugin L15
+node type src/Core/Base.php::Base L5-13
+node method src/Core/Base.php::Base::log L9-12
+node interface src/Core/Base.php::Named L20-23
+node interface src/Core/Base.php::Plugin L15-18
 node file src/Core/Runner.php
-node type src/Core/Runner.php::Helper L64
-node method src/Core/Runner.php::Helper::again L70
-node method src/Core/Runner.php::Helper::help L66
-node type src/Core/Runner.php::Runner L11
-node method src/Core/Runner.php::Runner::assist L22
-node method src/Core/Runner.php::Runner::assistField L28
-node method src/Core/Runner.php::Runner::chain L33
-node method src/Core/Runner.php::Runner::fromCall L38
-node method src/Core/Runner.php::Runner::make L58
-node method src/Core/Runner.php::Runner::name L49
-node method src/Core/Runner.php::Runner::report L44
-node method src/Core/Runner.php::Runner::run L15
-node method src/Core/Runner.php::Runner::start L54
+node type src/Core/Runner.php::Helper L64-74
+node method src/Core/Runner.php::Helper::again L70-73
+node method src/Core/Runner.php::Helper::help L66-68
+node type src/Core/Runner.php::Runner L11-62
+node method src/Core/Runner.php::Runner::assist L22-26
+node method src/Core/Runner.php::Runner::assistField L28-31
+node method src/Core/Runner.php::Runner::chain L33-36
+node method src/Core/Runner.php::Runner::fromCall L38-42
+node method src/Core/Runner.php::Runner::make L58-61
+node method src/Core/Runner.php::Runner::name L49-52
+node method src/Core/Runner.php::Runner::report L44-47
+node method src/Core/Runner.php::Runner::run L15-20
+node method src/Core/Runner.php::Runner::start L54-56
 node file src/Util/Strings.php
-node type src/Util/Strings.php::Strings L5
+node type src/Util/Strings.php::Strings L5-13
 node constant src/Util/Strings.php::Strings::MAX L7
-node method src/Util/Strings.php::Strings::upper L9
+node method src/Util/Strings.php::Strings::upper L9-12
 node file src/Util/functions.php
-node function src/Util/functions.php::trim_all L5
+node function src/Util/functions.php::trim_all L5-8
 edge contains src/Core/Base.php -> src/Core/Base.php::Base
 edge contains src/Core/Base.php -> src/Core/Base.php::Named
 edge contains src/Core/Base.php -> src/Core/Base.php::Plugin

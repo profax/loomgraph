@@ -5,8 +5,8 @@ node function go/limit.go::Key L4 [key counter client address]
 node constant go/limit.go::Window L12 [window long counter remembers]
 node file py/mail.py
 node constant py/mail.py::MAX_FOLDERS L12 [most mail folder holds]
-node function py/mail.py::deliver L1 [sends message body every folder]
-node function py/mail.py::retry L7 [retries counted per folder]
+node function py/mail.py::deliver L1-2 [sends message body every folder]
+node function py/mail.py::retry L7-8 [retries counted per folder]
 node file src/lib.rs
 node type src/lib.rs::Ledger L4 [keeps ledger disk]
 node method src/lib.rs::Ledger::close L11 [plain comment counts too]

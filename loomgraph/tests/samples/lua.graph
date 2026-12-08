@@ -1,30 +1,30 @@
 node file app/globals.lua
 node type app/globals.lua::Logger L6
-node function app/globals.lua::Logger::log L8
-node function app/globals.lua::shout L2 [globals seen every file once one loaded]
+node function app/globals.lua::Logger::log L8-10
+node function app/globals.lua::shout L2-4 [globals seen every file once one loaded]
 node file app/helper.lua
 node type app/helper.lua::Helper L2
-node method app/helper.lua::Helper::again L13
-node method app/helper.lua::Helper::help L9
-node function app/helper.lua::Helper::new L5
+node method app/helper.lua::Helper::again L13-16
+node method app/helper.lua::Helper::help L9-11
+node function app/helper.lua::Helper::new L5-7
 node file app/main.lua
 node type app/main.lua::M L5
-node function app/main.lua::M::build L17
-node function app/main.lua::M::global L28
-node function app/main.lua::M::halt L36 [values inner local other belongs table extra another file cb none these lands anywhere clean util lua trim]
-node function app/main.lua::M::other L48
-node function app/main.lua::M::other::inner L49
-node function app/main.lua::M::own L23
-node function app/main.lua::M::run L12 [each case its own function]
-node function app/main.lua::step L7
+node function app/main.lua::M::build L17-21
+node function app/main.lua::M::global L28-31
+node function app/main.lua::M::halt L36-46 [values inner local other belongs table extra another file cb none these lands anywhere clean util lua trim]
+node function app/main.lua::M::other L48-53
+node function app/main.lua::M::other::inner L49-51
+node function app/main.lua::M::own L23-26
+node function app/main.lua::M::run L12-15 [each case its own function]
+node function app/main.lua::step L7-9
 node file app/other.lua
 node type app/other.lua::M L2
 node function app/other.lua::M::extra L4
 node file app/util.lua
 node type app/util.lua::M L2
-node function app/util.lua::M::trim L8
-node function app/util.lua::M::upper L12
-node function app/util.lua::clean L4
+node function app/util.lua::M::trim L8-10
+node function app/util.lua::M::upper L12-14
+node function app/util.lua::clean L4-6
 edge contains app/globals.lua -> app/globals.lua::Logger
 edge contains app/globals.lua -> app/globals.lua::shout
 edge contains app/globals.lua::Logger -> app/globals.lua::Logger::log

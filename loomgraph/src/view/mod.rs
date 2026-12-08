@@ -374,6 +374,7 @@ mod tests {
             kind: kind.to_owned(),
             file: file.to_owned(),
             line: 1,
+            end: 1,
             words: vec![],
             summary: String::new(),
         }

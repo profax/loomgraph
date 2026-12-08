@@ -24,7 +24,7 @@ node function src/lib.rs::run L1
 node file src/store.rs
 node type src/store.rs::Store L1
 node method src/store.rs::Store::save L4
-node function src/store.rs::open_store L7
+node function src/store.rs::open_store L7-9
 edge contains README.md -> README.md#sample
 edge links README.md -> docs/guide.md
 edge links README.md -> docs/guide.md#install--setup

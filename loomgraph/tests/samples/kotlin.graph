@@ -1,50 +1,50 @@
 node file app/src/main/kotlin/com/example/app/Base.kt
-node type app/src/main/kotlin/com/example/app/Base.kt::Base L7
+node type app/src/main/kotlin/com/example/app/Base.kt::Base L7-9
 node method app/src/main/kotlin/com/example/app/Base.kt::Base::validate L8
-node type app/src/main/kotlin/com/example/app/Base.kt::Named L3
+node type app/src/main/kotlin/com/example/app/Base.kt::Named L3-5
 node method app/src/main/kotlin/com/example/app/Base.kt::Named::label L4
 node file app/src/main/kotlin/com/example/app/Cell.kt
-node type app/src/main/kotlin/com/example/app/Cell.kt::Cell L3
+node type app/src/main/kotlin/com/example/app/Cell.kt::Cell L3-7
 node function app/src/main/kotlin/com/example/app/Cell.kt::Cell() L9
-node type app/src/main/kotlin/com/example/app/Cell.kt::Cell::Builder L4
+node type app/src/main/kotlin/com/example/app/Cell.kt::Cell::Builder L4-6
 node method app/src/main/kotlin/com/example/app/Cell.kt::Cell::Builder::build L5
 node function app/src/main/kotlin/com/example/app/Cell.kt::row L11
 node file app/src/main/kotlin/com/example/app/Dsl.kt
-node type app/src/main/kotlin/com/example/app/Dsl.kt::Page L3
+node type app/src/main/kotlin/com/example/app/Dsl.kt::Page L3-6
 node method app/src/main/kotlin/com/example/app/Dsl.kt::Page::close L5
 node method app/src/main/kotlin/com/example/app/Dsl.kt::Page::section L4
-node type app/src/main/kotlin/com/example/app/Dsl.kt::Section L8
+node type app/src/main/kotlin/com/example/app/Dsl.kt::Section L8-11
 node method app/src/main/kotlin/com/example/app/Dsl.kt::Section::close L10
 node method app/src/main/kotlin/com/example/app/Dsl.kt::Section::line L9
-node type app/src/main/kotlin/com/example/app/Dsl.kt::Store L13
+node type app/src/main/kotlin/com/example/app/Dsl.kt::Store L13-15
 node method app/src/main/kotlin/com/example/app/Dsl.kt::Store::close L14
-node function app/src/main/kotlin/com/example/app/Dsl.kt::build L21
+node function app/src/main/kotlin/com/example/app/Dsl.kt::build L21-31
 node function app/src/main/kotlin/com/example/app/Dsl.kt::page L17
 node function app/src/main/kotlin/com/example/app/Dsl.kt::render L19
 node file app/src/main/kotlin/com/example/app/MainActivity.kt
-node type app/src/main/kotlin/com/example/app/MainActivity.kt::Helper L27
+node type app/src/main/kotlin/com/example/app/MainActivity.kt::Helper L27-29
 node method app/src/main/kotlin/com/example/app/MainActivity.kt::Helper::run L28
-node type app/src/main/kotlin/com/example/app/MainActivity.kt::MainActivity L8
+node type app/src/main/kotlin/com/example/app/MainActivity.kt::MainActivity L8-25
 node method app/src/main/kotlin/com/example/app/MainActivity.kt::MainActivity::create L23
 node method app/src/main/kotlin/com/example/app/MainActivity.kt::MainActivity::label L9
-node method app/src/main/kotlin/com/example/app/MainActivity.kt::MainActivity::onCreate L11
-node method app/src/main/kotlin/com/example/app/MainActivity.kt::MainActivity::start L17
+node method app/src/main/kotlin/com/example/app/MainActivity.kt::MainActivity::onCreate L11-15
+node method app/src/main/kotlin/com/example/app/MainActivity.kt::MainActivity::start L17-20
 node constant app/src/main/kotlin/com/example/app/MainActivity.kt::TAG L6
 node file app/src/main/kotlin/com/example/app/Table.kt
-node type app/src/main/kotlin/com/example/app/Table.kt::Row L12
-node type app/src/main/kotlin/com/example/app/Table.kt::Row::Builder L13
+node type app/src/main/kotlin/com/example/app/Table.kt::Row L12-16
+node type app/src/main/kotlin/com/example/app/Table.kt::Row::Builder L13-15
 node method app/src/main/kotlin/com/example/app/Table.kt::Row::Builder::build L14
-node type app/src/main/kotlin/com/example/app/Table.kt::Table L3
-node type app/src/main/kotlin/com/example/app/Table.kt::Table::Builder L6
+node type app/src/main/kotlin/com/example/app/Table.kt::Table L3-10
+node type app/src/main/kotlin/com/example/app/Table.kt::Table::Builder L6-9
 node method app/src/main/kotlin/com/example/app/Table.kt::Table::Builder::add L7
 node method app/src/main/kotlin/com/example/app/Table.kt::Table::Builder::build L8
 node method app/src/main/kotlin/com/example/app/Table.kt::Table::cells L4
 node function app/src/main/kotlin/com/example/app/Table.kt::grid L24
-node function app/src/main/kotlin/com/example/app/Table.kt::layout L26
-node function app/src/main/kotlin/com/example/app/Table.kt::print L18
+node function app/src/main/kotlin/com/example/app/Table.kt::layout L26-32
+node function app/src/main/kotlin/com/example/app/Table.kt::print L18-20
 node function app/src/main/kotlin/com/example/app/Table.kt::table L22
 node file app/src/main/kotlin/com/example/app/util/Strings.kt
-node type app/src/main/kotlin/com/example/app/util/Strings.kt::Strings L3
+node type app/src/main/kotlin/com/example/app/util/Strings.kt::Strings L3-5
 node method app/src/main/kotlin/com/example/app/util/Strings.kt::Strings::clean L4
 node module module:kotlin:android
 edge contains app/src/main/kotlin/com/example/app/Base.kt -> app/src/main/kotlin/com/example/app/Base.kt::Base

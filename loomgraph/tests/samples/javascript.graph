@@ -1,31 +1,31 @@
 node file lib/base.js
-node type lib/base.js::Base L5
-node method lib/base.js::Base::hello L18
-node method lib/base.js::Base::loud L10
-node method lib/base.js::Base::plain L14
-node method lib/base.js::Base::title L6
+node type lib/base.js::Base L5-21
+node method lib/base.js::Base::hello L18-20
+node method lib/base.js::Base::loud L10-12
+node method lib/base.js::Base::plain L14-16
+node method lib/base.js::Base::title L6-8
 node file lib/format.js
-node function lib/format.js::format L1
+node function lib/format.js::format L1-3
 node constant lib/format.js::greeting L5
 node file lib/jsdoc.js
-node type lib/jsdoc.js::Sender L2 [js types doc class assigns its fields]
+node type lib/jsdoc.js::Sender L2-4 [js types doc class assigns its fields]
 node method lib/jsdoc.js::Sender::close L3
-node type lib/jsdoc.js::Socket L6
-node method lib/jsdoc.js::Socket::close L18
-node method lib/jsdoc.js::Socket::constructor L7
-node method lib/jsdoc.js::Socket::setSocket L13
-node function lib/jsdoc.js::fromReturn L42
-node function lib/jsdoc.js::load L49
-node function lib/jsdoc.js::make L34 [returns sender]
-node function lib/jsdoc.js::stop L28 [param sender socket one that may left out]
-node function lib/jsdoc.js::untyped L38
+node type lib/jsdoc.js::Socket L6-22
+node method lib/jsdoc.js::Socket::close L18-21
+node method lib/jsdoc.js::Socket::constructor L7-11
+node method lib/jsdoc.js::Socket::setSocket L13-16
+node function lib/jsdoc.js::fromReturn L42-47
+node function lib/jsdoc.js::load L49-51
+node function lib/jsdoc.js::make L34-36 [returns sender]
+node function lib/jsdoc.js::stop L28-31 [param sender socket one that may left out]
+node function lib/jsdoc.js::untyped L38-40
 node file lib/main.mjs
-node type lib/main.mjs::Report L4
-node method lib/main.mjs::Report::render L5
-node function lib/main.mjs::run L10
+node type lib/main.mjs::Report L4-8
+node method lib/main.mjs::Report::render L5-7
+node function lib/main.mjs::run L10-13
 node file lib/page.jsx
-node function lib/page.jsx::Header L3
-node function lib/page.jsx::Page L7
+node function lib/page.jsx::Header L3-5
+node function lib/page.jsx::Page L7-9
 node module module:javascript:node:path
 edge contains lib/base.js -> lib/base.js::Base
 edge imports lib/base.js -> lib/format.js

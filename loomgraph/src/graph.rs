@@ -29,6 +29,9 @@ pub struct Node {
     /// 1-based; 0 for a file, a package or a module.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub line: u32,
+    /// The last line of a definition's code; 0 for any other node.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub end: u32,
     /// The words of the comment above a definition, for a question asked
     /// in words rather than names.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -49,6 +52,7 @@ impl Node {
             kind: kind.to_owned(),
             file: String::new(),
             line: 0,
+            end: 0,
             words: vec![],
             summary: String::new(),
         }

@@ -1,11 +1,13 @@
 node file check.sh
-node function check.sh::check L2 [shellcheck shell bash]
+node function check.sh::check L2-4 [shellcheck shell bash]
 node file lib/log.sh
-node function lib/log.sh::die L6
-node function lib/log.sh::log L2 [shellcheck shell bash]
+node function lib/log.sh::die L6-9
+node function lib/log.sh::log L2-4 [shellcheck shell bash]
 node file scripts/deploy.sh
-node function scripts/deploy.sh::build L6
+node function scripts/deploy.sh::build L6-9
 node file scripts/notify.sh
+node file scripts/release
+node function scripts/release::ship L4-6
 edge contains check.sh -> check.sh::check
 edge contains lib/log.sh -> lib/log.sh::die
 edge contains lib/log.sh -> lib/log.sh::log
@@ -17,9 +19,7 @@ edge runs scripts/deploy.sh -> scripts/notify.sh
 edge calls scripts/deploy.sh::build -> lib/log.sh::log via imported-file
 edge calls scripts/notify.sh -> lib/log.sh::log via imported-file
 edge imports scripts/notify.sh -> lib/log.sh
-node file scripts/release
-node function scripts/release::ship L4
-edge contains scripts/release -> scripts/release::ship
 edge calls scripts/release -> scripts/release::ship via file
+edge contains scripts/release -> scripts/release::ship
 edge imports scripts/release -> lib/log.sh
 edge calls scripts/release::ship -> lib/log.sh::log via imported-file

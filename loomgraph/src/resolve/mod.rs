@@ -447,6 +447,7 @@ impl<'a> Resolver<'a> {
                 kind: "file".to_owned(),
                 file: s.path.clone(),
                 line: 0,
+                end: 0,
                 words: vec![],
                 summary: String::new(),
             });
@@ -460,6 +461,7 @@ impl<'a> Resolver<'a> {
                 kind: def.kind.name().to_owned(),
                 file: path.clone(),
                 line: def.line,
+                end: def.end,
                 words: def.doc.clone(),
                 summary: def.summary.clone(),
             });

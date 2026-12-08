@@ -1,10 +1,10 @@
 node file tools/cleanup.ps1
 node file tools/install.ps1
-node function tools/install.ps1::Install-App L3
+node function tools/install.ps1::Install-App L3-6
 node file tools/lib.ps1
-node type tools/lib.ps1::Installer L6
-node method tools/lib.ps1::Installer::Run L7
-node function tools/lib.ps1::Write-Step L1
+node type tools/lib.ps1::Installer L6-10
+node method tools/lib.ps1::Installer::Run L7-9
+node function tools/lib.ps1::Write-Step L1-4
 edge calls tools/install.ps1 -> tools/install.ps1::Install-App via file
 edge contains tools/install.ps1 -> tools/install.ps1::Install-App
 edge imports tools/install.ps1 -> tools/lib.ps1

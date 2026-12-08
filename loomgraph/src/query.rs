@@ -454,6 +454,7 @@ mod tests {
             kind: kind.into(),
             file: file.into(),
             line: 0,
+            end: 0,
             words: vec![],
             summary: String::new(),
         };
@@ -533,6 +534,7 @@ mod tests {
             kind: kind.into(),
             file: file.into(),
             line: 0,
+            end: 0,
             words: vec![],
             summary: String::new(),
         };

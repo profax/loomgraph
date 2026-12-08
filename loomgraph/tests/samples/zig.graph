@@ -1,22 +1,22 @@
 node file src/helper.zig
-node type src/helper.zig::Helper L1
-node method src/helper.zig::Helper::help L6
+node type src/helper.zig::Helper L1-12
+node method src/helper.zig::Helper::help L6-9
 node method src/helper.zig::Helper::hidden L11
-node method src/helper.zig::Helper::init L2
+node method src/helper.zig::Helper::init L2-4
 node file src/main.zig
-node type src/main.zig::Runner L10
-node method src/main.zig::Runner::build L28
-node method src/main.zig::Runner::halt L40 [not file print standard library hidden pub upper none these lands anywhere parameter payload]
-node method src/main.zig::Runner::init L16
+node type src/main.zig::Runner L10-63
+node method src/main.zig::Runner::build L28-35
+node method src/main.zig::Runner::halt L40-49 [not file print standard library hidden pub upper none these lands anywhere parameter payload]
+node method src/main.zig::Runner::init L16-18
 node method src/main.zig::Runner::reset L51
-node method src/main.zig::Runner::run L21 [each case its own method]
-node method src/main.zig::Runner::share L58 [type inside imported file value container holds]
-node method src/main.zig::Runner::stop L53
+node method src/main.zig::Runner::run L21-26 [each case its own method]
+node method src/main.zig::Runner::share L58-62 [type inside imported file value container holds]
+node method src/main.zig::Runner::stop L53-55
 node constant src/main.zig::max_count L8
-node function src/main.zig::step L65
+node function src/main.zig::step L65-67
 node file src/util/strings.zig
-node function src/util/strings.zig::trim L1
-node function src/util/strings.zig::upper L5
+node function src/util/strings.zig::trim L1-3
+node function src/util/strings.zig::upper L5-7
 edge contains src/helper.zig -> src/helper.zig::Helper
 edge contains src/helper.zig::Helper -> src/helper.zig::Helper::help
 edge contains src/helper.zig::Helper -> src/helper.zig::Helper::hidden

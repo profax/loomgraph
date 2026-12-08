@@ -11,6 +11,7 @@ use crate::graph::{Edge, Graph, Node, Via};
 use crate::lookup::{self, Found, Impact, Link, Reached, Route, Step, find, path};
 use crate::passages::{self, Passage};
 use crate::query::{Answer, Options, query};
+use crate::source::Source;
 
 /// Why a name gave no answer. The message lists the nodes to choose from.
 #[derive(Debug, PartialEq, Eq)]
@@ -93,12 +94,15 @@ fn render_passages(passages: &[Passage]) -> String {
     text
 }
 
-/// `explain`: the node `name` points at and every edge it has.
+/// `explain`: the node `name` points at, its code and every edge it has.
+/// The code is read from the files under `root`; a graph given as a file has
+/// none.
 ///
 /// # Errors
 /// `name` fits several nodes or none.
 pub fn explain(
     graph: &Graph,
+    root: Option<&Path>,
     name: &str,
     budget: usize,
     shown: &str,
@@ -106,9 +110,9 @@ pub fn explain(
 ) -> Result<String, Failure> {
     let at = one(graph, name)?;
     Ok(if json {
-        render_explain_json(graph, at)
+        render_explain_json(graph, root, at)
     } else {
-        render_explain(graph, at, shown, budget)
+        render_explain(graph, root, at, shown, budget)
     })
 }
 
@@ -410,32 +414,28 @@ fn push_groups(graph: &Graph, out: &mut String, budget: usize, groups: &[(String
     }
 }
 
-/// The node and its edges as text for an agent, cut to about `budget`
-/// tokens.
+/// The node, its code and its edges as text for an agent, cut to about
+/// `budget` tokens. The code takes what the edges leave, and half when they
+/// would leave less.
 #[must_use]
-fn render_explain(graph: &Graph, at: usize, graph_name: &str, budget: usize) -> String {
+fn render_explain(
+    graph: &Graph,
+    root: Option<&Path>,
+    at: usize,
+    graph_name: &str,
+    budget: usize,
+) -> String {
     let groups = lookup::explain(graph, at);
     let mut out = header(graph, graph_name) + "\n";
     let _ = writeln!(out, "NODE {}", describe(&graph.nodes[at]));
     if !graph.nodes[at].summary.is_empty() {
         let _ = writeln!(out, "  {}", graph.nodes[at].summary);
     }
-    if groups.is_empty() {
-        out.push_str("No edges.\n");
-        return out;
-    }
-    let counts: Vec<String> = groups
-        .iter()
-        .map(|(title, links)| format!("{} {}", title.to_lowercase(), links.len()))
-        .collect();
-    let _ = writeln!(out, "Edges: {}", counts.join(", "));
-    if groups
+    let via_shown = groups
         .iter()
         .flat_map(|(_, l)| l)
-        .any(|l| l.edge.via.is_some())
-    {
-        out.push_str(VIA_LEGEND);
-    }
+        .any(|l| l.edge.via.is_some());
+    let source = root.and_then(|root| Source::read(root, &graph.nodes[at]));
     let groups: Vec<(String, Vec<Line>)> = groups
         .into_iter()
         .map(|(title, links)| {
@@ -449,6 +449,35 @@ fn render_explain(graph: &Graph, at: usize, graph_name: &str, budget: usize) -> 
             (title, lines)
         })
         .collect();
+    if groups.is_empty() {
+        out.push_str("No edges.\n");
+    } else {
+        let counts: Vec<String> = groups
+            .iter()
+            .map(|(title, lines)| format!("{} {}", title.to_lowercase(), lines.len()))
+            .collect();
+        let _ = writeln!(out, "Edges: {}", counts.join(", "));
+        if via_shown {
+            out.push_str(VIA_LEGEND);
+        }
+    }
+    if let Some(source) = source {
+        let left = budget.saturating_mul(3).saturating_sub(out.len());
+        let edges: usize = groups
+            .iter()
+            .flat_map(|(title, lines)| {
+                std::iter::once(title.len() + 12).chain(lines.iter().map(|l| l.text.len()))
+            })
+            .sum();
+        let code = source.render(
+            &graph.nodes[at].file,
+            left.saturating_sub(edges).max(left / 2),
+        );
+        if !code.is_empty() {
+            out.push_str("\nCode:\n");
+            out.push_str(&code);
+        }
+    }
     push_groups(graph, &mut out, budget, &groups);
     out
 }
@@ -630,12 +659,14 @@ fn json_link<'g>(graph: &'g Graph, edge: &'g Edge, node: usize, out: bool) -> Js
     }
 }
 
-/// The node and all its edges as JSON, with no budget.
+/// The node, its code and all its edges as JSON, with no budget.
 #[must_use]
-fn render_explain_json(graph: &Graph, at: usize) -> String {
+fn render_explain_json(graph: &Graph, root: Option<&Path>, at: usize) -> String {
     #[derive(Serialize)]
     struct Json<'g> {
         node: &'g Node,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        code: Option<String>,
         edges: Vec<JsonLink<'g>>,
     }
     let edges = lookup::explain(graph, at)
@@ -645,6 +676,9 @@ fn render_explain_json(graph: &Graph, at: usize) -> String {
         .collect();
     let json = Json {
         node: &graph.nodes[at],
+        code: root
+            .and_then(|root| Source::read(root, &graph.nodes[at]))
+            .map(|source| source.text()),
         edges,
     };
     serde_json::to_string_pretty(&json).unwrap_or_default() + "\n"

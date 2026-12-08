@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use tree_sitter::Node;
 
-use crate::extract::{Code, Def, DefKind, FileFacts, Import, line_of, text};
+use crate::extract::{Code, Def, DefKind, FileFacts, Import, end_of, line_of, text};
 
 pub(crate) fn facts<'t>(root: Node<'t>, source: &Code<'t>, out: &mut FileFacts) {
     let mut locals = BTreeSet::new();
@@ -142,8 +142,10 @@ fn tables<'t>(root: Node<'t>, source: &Code<'t>, locals: &BTreeSet<String>, out:
         for d in out.defs.iter_mut().filter(|d| d.owners == [table.clone()]) {
             d.private |= private;
         }
+        let (line, end) = bound.get(&table).copied().unwrap_or((first, first));
         out.defs.push(Def {
-            line: bound.get(&table).copied().unwrap_or(first),
+            line,
+            end,
             name: table,
             kind: DefKind::Type,
             owners: vec![],
@@ -158,14 +160,15 @@ fn tables<'t>(root: Node<'t>, source: &Code<'t>, locals: &BTreeSet<String>, out:
     }
 }
 
-/// The line each name is first assigned on at the top of the file.
-fn bindings<'t>(root: Node<'t>, source: &Code<'t>) -> BTreeMap<String, u32> {
+/// The first and last line of the statement that first assigns each name at
+/// the top of the file.
+fn bindings<'t>(root: Node<'t>, source: &Code<'t>) -> BTreeMap<String, (u32, u32)> {
     let mut found = BTreeMap::new();
     let mut cursor = root.walk();
     for stmt in root.named_children(&mut cursor) {
         if matches!(stmt.kind(), "variable_declaration" | "assignment_statement") {
             for name in declared(stmt, source) {
-                found.entry(name).or_insert(line_of(stmt));
+                found.entry(name).or_insert((line_of(stmt), end_of(stmt)));
             }
         }
     }

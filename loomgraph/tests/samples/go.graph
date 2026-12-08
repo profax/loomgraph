@@ -1,42 +1,42 @@
 node file doc/doc.go
-node function doc/doc.go::Write L5
+node function doc/doc.go::Write L5-8
 node file doc/util.go
 node function doc/util.go::helper L3
 node file go.mod
 node file main.go
 node constant main.go::Limit L10
 node function main.go::helper L20
-node function main.go::main L12
+node function main.go::main L12-18
 node module module:go:github.com/acme/log
 node package store/
 node file store/schema.go
 node type store/schema.go::Folders L9
-node type store/schema.go::mail_messages L5
-node constant store/schema.go::schema L4 [schema store tables backtick string sql written]
+node type store/schema.go::mail_messages L5-7
+node constant store/schema.go::schema L4-10 [schema store tables backtick string sql written]
 node file store/store.go
 node constant store/store.go::Max L3
-node function store/store.go::New L13
-node interface store/store.go::Saver L9
-node type store/store.go::Store L5
-node method store/store.go::Store::Save L17
+node function store/store.go::New L13-15
+node interface store/store.go::Saver L9-11
+node type store/store.go::Store L5-7
+node method store/store.go::Store::Save L17-19
 node file store/typed.go
-node function store/typed.go::ByFirstResult L23
-node function store/typed.go::ByIndex L45
-node function store/typed.go::ByRange L39
-node function store/typed.go::ByResultField L51
-node function store/typed.go::ByVar L18
-node type store/typed.go::Index L5
-node method store/typed.go::Index::ByField L10
-node method store/typed.go::Index::ExternalField L14
+node function store/typed.go::ByFirstResult L23-27
+node function store/typed.go::ByIndex L45-47
+node function store/typed.go::ByRange L39-43
+node function store/typed.go::ByResultField L51-53
+node function store/typed.go::ByVar L18-21
+node type store/typed.go::Index L5-8
+node method store/typed.go::Index::ByField L10-12
+node method store/typed.go::Index::ExternalField L14-16
 node function store/typed.go::NewIndex L49
-node function store/typed.go::Open L29
+node function store/typed.go::Open L29-31
 node function store/typed.go::helper L33
 node type store/typed.go::label L55
 node method store/typed.go::label::String L57
 node type store/typed.go::stores L35
 node method store/typed.go::stores::Last L37
 node file store/write.go
-node method store/write.go::Store::write L3
+node method store/write.go::Store::write L3-5
 edge contains doc/doc.go -> doc/doc.go::Write
 edge imports doc/doc.go -> store/
 edge calls doc/doc.go::Write -> doc/util.go::helper via folder

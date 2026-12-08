@@ -1,16 +1,16 @@
 node file src/components/Card.tsx
-node function src/components/Card.tsx::Card L1
-node function src/components/Card.tsx::dismiss L5
+node function src/components/Card.tsx::Card L1-3
+node function src/components/Card.tsx::dismiss L5-9
 node file src/legacy/old.css
-node class src/legacy/old.css::.shared L2
+node class src/legacy/old.css::.shared L2-4
 node file src/pages/index.astro
 node file src/styles/global.css
 node constant src/styles/global.css::--hint-shift L11
-node class src/styles/global.css::.card L4
-node class src/styles/global.css::.hint L10
-node class src/styles/global.css::.hint-dismissed L10
-node class src/styles/global.css::.shared L15
-node class src/styles/global.css::.wide L9
+node class src/styles/global.css::.card L4-7
+node class src/styles/global.css::.hint L10-13
+node class src/styles/global.css::.hint-dismissed L10-13
+node class src/styles/global.css::.shared L15-17
+node class src/styles/global.css::.wide L9-13
 node file src/styles/tokens.css
 node constant src/styles/tokens.css::--brand L2
 node constant src/styles/tokens.css::--gap L3

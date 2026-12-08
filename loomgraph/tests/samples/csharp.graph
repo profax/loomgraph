@@ -1,39 +1,39 @@
 node module module:csharp:Serilog
 node package namespace:csharp:App.Util
 node file src/App/Core/Base.cs
-node type src/App/Core/Base.cs::Base L3
-node method src/App/Core/Base.cs::Base::Log L7
-node type src/App/Core/Base.cs::Clock L14 [one class two files call through runner clock still lands]
+node type src/App/Core/Base.cs::Base L3-11
+node method src/App/Core/Base.cs::Base::Log L7-10
+node type src/App/Core/Base.cs::Clock L14-17 [one class two files call through runner clock still lands]
 node method src/App/Core/Base.cs::Clock::Tick L16
-node type src/App/Core/Base.cs::ClockExtensions L25 [overloads share node type each called picks returns]
+node type src/App/Core/Base.cs::ClockExtensions L25-32 [overloads share node type each called picks returns]
 node method src/App/Core/Base.cs::ClockExtensions::Pause L27
 node method src/App/Core/Base.cs::ClockExtensions::Touch L29
-node type src/App/Core/Base.cs::Gauge L19
+node type src/App/Core/Base.cs::Gauge L19-22
 node method src/App/Core/Base.cs::Gauge::Tick L21
-node interface src/App/Core/Base.cs::INamed L39
-node interface src/App/Core/Base.cs::IPlugin L34
+node interface src/App/Core/Base.cs::INamed L39-42
+node interface src/App/Core/Base.cs::IPlugin L34-37
 node file src/App/Core/Runner.cs
-node type src/App/Core/Runner.cs::Clock L58
+node type src/App/Core/Runner.cs::Clock L58-61
 node method src/App/Core/Runner.cs::Clock::Reset L60
-node type src/App/Core/Runner.cs::Runner L8
-node method src/App/Core/Runner.cs::Runner::Assist L26
+node type src/App/Core/Runner.cs::Runner L8-56
+node method src/App/Core/Runner.cs::Runner::Assist L26-30
 node method src/App/Core/Runner.cs::Runner::AssistField L32
 node method src/App/Core/Runner.cs::Runner::Chain L40
-node method src/App/Core/Runner.cs::Runner::Halt L42
-node type src/App/Core/Runner.cs::Runner::Helper L50
+node method src/App/Core/Runner.cs::Runner::Halt L42-46
+node type src/App/Core/Runner.cs::Runner::Helper L50-55
 node method src/App/Core/Runner.cs::Runner::Helper::Again L54
 node method src/App/Core/Runner.cs::Runner::Helper::Help L52
 node method src/App/Core/Runner.cs::Runner::Hold L36
 node method src/App/Core/Runner.cs::Runner::Measure L38
 node method src/App/Core/Runner.cs::Runner::Name L22
-node method src/App/Core/Runner.cs::Runner::Run L14
+node method src/App/Core/Runner.cs::Runner::Run L14-20
 node method src/App/Core/Runner.cs::Runner::Start L24
 node method src/App/Core/Runner.cs::Runner::Stop L48
 node method src/App/Core/Runner.cs::Runner::Wait L34
 node file src/App/Util/Strings.cs
-node type src/App/Util/Strings.cs::Strings L3
+node type src/App/Util/Strings.cs::Strings L3-13
 node constant src/App/Util/Strings.cs::Strings::Max L5
-node method src/App/Util/Strings.cs::Strings::Trim L9
+node method src/App/Util/Strings.cs::Strings::Trim L9-12
 node method src/App/Util/Strings.cs::Strings::Upper L7
 edge contains namespace:csharp:App.Util -> src/App/Util/Strings.cs
 edge contains src/App/Core/Base.cs -> src/App/Core/Base.cs::Base

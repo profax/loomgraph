@@ -1,21 +1,21 @@
 node file include/net/socket.h
 node constant include/net/socket.h::PORT L2
-node module include/net/socket.h::net L4
-node type include/net/socket.h::net::Socket L5
+node module include/net/socket.h::net L4-13
+node type include/net/socket.h::net::Socket L5-10
 node method include/net/socket.h::net::Socket::close L8
 node file src/log.c
 node type src/log.c::LogConfig L15
 node function src/log.c::bump L11
-node function src/log.c::log_line L6
+node function src/log.c::log_line L6-9
 node file src/log.h
 node file src/server.cpp
-node type src/server.cpp::Server L4
-node method src/server.cpp::Server::start L6
-node function src/server.cpp::main L13
+node type src/server.cpp::Server L4-11
+node method src/server.cpp::Server::start L6-10
+node function src/server.cpp::main L13-18
 node file src/socket.cpp
-node method src/socket.cpp::Socket::open L5
+node method src/socket.cpp::Socket::open L5-8
 node method src/socket.cpp::Socket::reset L10
-node module src/socket.cpp::net L4
+node module src/socket.cpp::net L4-13
 node function src/socket.cpp::net::connect L12
 edge contains include/net/socket.h -> include/net/socket.h::PORT
 edge contains include/net/socket.h -> include/net/socket.h::net

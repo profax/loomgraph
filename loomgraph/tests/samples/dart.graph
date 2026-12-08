@@ -1,33 +1,33 @@
 node file app/lib/main.dart
-node type app/lib/main.dart::App L13
-node method app/lib/main.dart::App::build L17
+node type app/lib/main.dart::App L13-20
+node method app/lib/main.dart::App::build L17-19
 node function app/lib/main.dart::helper L22
-node function app/lib/main.dart::main L6
+node function app/lib/main.dart::main L6-11
 node file app/lib/models/user.dart
-node type app/lib/models/user.dart::Base L9
+node type app/lib/models/user.dart::Base L9-11
 node method app/lib/models/user.dart::Base::validate L10
-node type app/lib/models/user.dart::Greets L5
+node type app/lib/models/user.dart::Greets L5-7
 node method app/lib/models/user.dart::Greets::greet L6
-node type app/lib/models/user.dart::Named L1
-node type app/lib/models/user.dart::User L13
+node type app/lib/models/user.dart::Named L1-3
+node type app/lib/models/user.dart::User L13-24
 node method app/lib/models/user.dart::User::label L18
-node method app/lib/models/user.dart::User::save L20
+node method app/lib/models/user.dart::User::save L20-23
 node constant app/lib/models/user.dart::maxUsers L26
 node file app/lib/src/store.dart
-node type app/lib/src/store.dart::Auth L37
-node method app/lib/src/store.dart::Auth::step L40
-node type app/lib/src/store.dart::Cache L24
+node type app/lib/src/store.dart::Auth L37-43
+node method app/lib/src/store.dart::Auth::step L40-42
+node type app/lib/src/store.dart::Cache L24-27
 node method app/lib/src/store.dart::Cache::close L26
-node type app/lib/src/store.dart::Conn L33
+node type app/lib/src/store.dart::Conn L33-35
 node method app/lib/src/store.dart::Conn::prepare L34
-node type app/lib/src/store.dart::Executor L29
+node type app/lib/src/store.dart::Executor L29-31
 node method app/lib/src/store.dart::Executor::shut L30
-node type app/lib/src/store.dart::Store L3
+node type app/lib/src/store.dart::Store L3-22
 node method app/lib/src/store.dart::Store::add L7
 node method app/lib/src/store.dart::Store::close L8
-node method app/lib/src/store.dart::Store::flush L12
+node method app/lib/src/store.dart::Store::flush L12-19
 node method app/lib/src/store.dart::Store::open L10
-node function app/lib/src/store.dart::check L45
+node function app/lib/src/store.dart::check L45-52
 node file app/lib/src/util.dart
 node function app/lib/src/util.dart::clean L3
 node file app/lib/src/util_part.dart

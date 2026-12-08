@@ -1,14 +1,14 @@
 node file Runner/Base.m
-node type Runner/Base.m::Base L3
-node method Runner/Base.m::Base::run L8
-node function Runner/Base.m::log_line L13
+node type Runner/Base.m::Base L3-5
+node method Runner/Base.m::Base::run L8-10
+node function Runner/Base.m::log_line L13-15
 node file Runner/Plugin.h
-node interface Runner/Plugin.h::Plugin L1
+node interface Runner/Plugin.h::Plugin L1-3
 node file Runner/Runner.m
-node type Runner/Runner.m::Runner L4
-node method Runner/Runner.m::Runner::shared L10
-node method Runner/Runner.m::Runner::start L14
-node method Runner/Runner.m::Runner::stop L23
+node type Runner/Runner.m::Runner L4-7
+node method Runner/Runner.m::Runner::shared L10-12
+node method Runner/Runner.m::Runner::start L14-19
+node method Runner/Runner.m::Runner::stop L23-24
 node module module:objc:UIKit
 edge contains Runner/Base.m -> Runner/Base.m::Base
 edge contains Runner/Base.m -> Runner/Base.m::log_line

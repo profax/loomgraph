@@ -2,45 +2,45 @@ node file Cargo.toml
 node module module:rust:serde_json
 node file src/lib.rs
 node constant src/lib.rs::LIMIT L31
-node interface src/lib.rs::Named L8
+node interface src/lib.rs::Named L8-10
 node method src/lib.rs::Named::name L9
-node method src/lib.rs::Store::name L19
-node function src/lib.rs::both L33
-node macro src/lib.rs::getter L37
-node function src/lib.rs::open L12
-node macro src/lib.rs::twice L24
+node method src/lib.rs::Store::name L19-21
+node function src/lib.rs::both L33-35
+node macro src/lib.rs::getter L37-43
+node function src/lib.rs::open L12-16
+node macro src/lib.rs::twice L24-29
 node file src/schema.rs
 node constant src/schema.rs::SCHEMA L1
 node function src/schema.rs::none L4 [mentions create table comment only so no]
 node type src/schema.rs::notes L1
 node type src/schema.rs::recent L1
 node file src/store.rs
-node type src/store.rs::Store L4
-node method src/store.rs::Store::id L22
-node method src/store.rs::Store::new L9
-node method src/store.rs::Store::save L13
-node method src/store.rs::Store::write L18
-node function src/store.rs::check L43
-node function src/store.rs::describe L39
-node function src/store.rs::joined L47
-node function src/store.rs::pid L51
-node module src/store.rs::tests L30
-node function src/store.rs::tests::saves L34
+node type src/store.rs::Store L4-6
+node method src/store.rs::Store::id L22-24
+node method src/store.rs::Store::new L9-11
+node method src/store.rs::Store::save L13-16
+node method src/store.rs::Store::write L18-20
+node function src/store.rs::check L43-45
+node function src/store.rs::describe L39-41
+node function src/store.rs::joined L47-49
+node function src/store.rs::pid L51-53
+node module src/store.rs::tests L30-37
+node function src/store.rs::tests::saves L34-36
 node function src/store.rs::wipe L27
 node file src/util.rs
-node module src/util.rs::checks L16
+node module src/util.rs::checks L16-22
 node constant src/util.rs::checks::MARK L17
-node function src/util.rs::checks::marked L19
-node function src/util.rs::clean L1
-node function src/util.rs::limited L6 [each function reads its own limit]
+node function src/util.rs::checks::marked L19-21
+node function src/util.rs::clean L1-3
+node function src/util.rs::limited L6-9 [each function reads its own limit]
 node constant src/util.rs::limited::LIMIT L7
-node function src/util.rs::padded L11
+node function src/util.rs::padded L11-14
 node constant src/util.rs::padded::LIMIT L12
 node file tests/smoke.rs
-node function tests/smoke.rs::in_macros L22
-node function tests/smoke.rs::limits L17
-node function tests/smoke.rs::opens L4
-node function tests/smoke.rs::reexports L11
+node function tests/smoke.rs::in_macros L22-26
+node function tests/smoke.rs::limits L17-19
+node function tests/smoke.rs::opens L4-8
+node function tests/smoke.rs::reexports L11-14
 edge contains src/lib.rs -> src/lib.rs::LIMIT
 edge contains src/lib.rs -> src/lib.rs::Named
 edge contains src/lib.rs -> src/lib.rs::both
@@ -87,8 +87,11 @@ edge contains src/util.rs -> src/util.rs::limited
 edge contains src/util.rs -> src/util.rs::padded
 edge contains src/util.rs::checks -> src/util.rs::checks::MARK
 edge contains src/util.rs::checks -> src/util.rs::checks::marked
+edge references src/util.rs::checks::marked -> src/util.rs::checks::MARK via file
 edge contains src/util.rs::limited -> src/util.rs::limited::LIMIT
+edge references src/util.rs::limited -> src/util.rs::limited::LIMIT via file
 edge contains src/util.rs::padded -> src/util.rs::padded::LIMIT
+edge references src/util.rs::padded -> src/util.rs::padded::LIMIT via file
 edge contains tests/smoke.rs -> tests/smoke.rs::in_macros
 edge contains tests/smoke.rs -> tests/smoke.rs::limits
 edge contains tests/smoke.rs -> tests/smoke.rs::opens
@@ -103,6 +106,3 @@ edge calls tests/smoke.rs::opens -> src/util.rs::clean via path
 edge references tests/smoke.rs::opens -> src/lib.rs::LIMIT via path
 edge calls tests/smoke.rs::reexports -> src/store.rs::wipe via path
 edge calls tests/smoke.rs::reexports -> src/util.rs::clean via path
-edge references src/util.rs::checks::marked -> src/util.rs::checks::MARK via file
-edge references src/util.rs::limited -> src/util.rs::limited::LIMIT via file
-edge references src/util.rs::padded -> src/util.rs::padded::LIMIT via file

@@ -7,7 +7,7 @@
 
 use tree_sitter::Node;
 
-use crate::extract::{Call, Code, Def, DefKind, FileFacts, Import, line_of, text};
+use crate::extract::{Call, Code, Def, DefKind, FileFacts, Import, end_of, line_of, text};
 
 pub(crate) fn facts<'t>(root: Node<'t>, source: &Code<'t>, out: &mut FileFacts) {
     // A license header is a comment before the body.
@@ -83,6 +83,7 @@ fn push(out: &mut FileFacts, name: String, kind: DefKind, at: Node) -> usize {
         kind,
         owners: vec![],
         line: line_of(at),
+        end: end_of(at),
         returns: None,
         extends: None,
         block: None,

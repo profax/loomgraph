@@ -1,48 +1,48 @@
 node file Cargo.toml
 node file app/Cargo.toml
 node file app/src/main.rs
-node type app/src/main.rs::App L7
-node method app/src/main.rs::App::tick L13
-node method app/src/main.rs::State::go L74
-node function app/src/main.rs::by_parameter L43
-node function app/src/main.rs::chain L34
-node function app/src/main.rs::closures L94
-node function app/src/main.rs::fallible L79
-node function app/src/main.rs::formats L68
+node type app/src/main.rs::App L7-10
+node method app/src/main.rs::App::tick L13-15
+node method app/src/main.rs::State::go L74-76
+node function app/src/main.rs::by_parameter L43-46
+node function app/src/main.rs::chain L34-37
+node function app/src/main.rs::closures L94-96
+node function app/src/main.rs::fallible L79-83
+node function app/src/main.rs::formats L68-71
 node function app/src/main.rs::helper L66
-node function app/src/main.rs::in_tokens L107
-node function app/src/main.rs::main L18
-node function app/src/main.rs::make L39
-node function app/src/main.rs::make_later L90
-node function app/src/main.rs::renamed L111
-node function app/src/main.rs::untyped L48
-node function app/src/main.rs::unwrapped L98
-node function app/src/main.rs::waits L85
+node function app/src/main.rs::in_tokens L107-109
+node function app/src/main.rs::main L18-32
+node function app/src/main.rs::make L39-41
+node function app/src/main.rs::make_later L90-92
+node function app/src/main.rs::renamed L111-113
+node function app/src/main.rs::untyped L48-64
+node function app/src/main.rs::unwrapped L98-105
+node function app/src/main.rs::waits L85-88
 node file app/src/state.rs
-node type app/src/state.rs::State L5
+node type app/src/state.rs::State L5-7
 node function app/src/state.rs::write L3
 node file app/tests/common/mod.rs
-node function app/tests/common/mod.rs::make L3
+node function app/tests/common/mod.rs::make L3-5
 node function app/tests/common/mod.rs::setup L1
 node file app/tests/flow.rs
-node function app/tests/flow.rs::bumps L21
-node macro app/tests/flow.rs::check L6
-node function app/tests/flow.rs::runs L16
+node function app/tests/flow.rs::bumps L21-24
+node macro app/tests/flow.rs::check L6-13
+node function app/tests/flow.rs::runs L16-19
 node file app/tests/suite.rs
-node function app/tests/suite.rs::all L6
+node function app/tests/suite.rs::all L6-8
 node file app/tests/suite/part.rs
-node function app/tests/suite/part.rs::piece L3
+node function app/tests/suite/part.rs::piece L3-6
 node file core/Cargo.toml
 node file core/src/lib.rs
-node type core/src/lib.rs::Counter L5
-node method core/src/lib.rs::Counter::bump L18
-node method core/src/lib.rs::Counter::new L10
-node method core/src/lib.rs::Counter::open L14
+node type core/src/lib.rs::Counter L5-7
+node method core/src/lib.rs::Counter::bump L18-20
+node method core/src/lib.rs::Counter::new L10-12
+node method core/src/lib.rs::Counter::open L14-16
 node type core/src/lib.rs::Words L23
 node method core/src/lib.rs::Words::join L30
-node method core/src/lib.rs::Words::len L32
-node method core/src/lib.rs::Words::next L26
-node function core/src/lib.rs::helper L37
+node method core/src/lib.rs::Words::len L32-34
+node method core/src/lib.rs::Words::next L26-28
+node function core/src/lib.rs::helper L37-39
 node file core/src/util.rs
 node function core/src/util.rs::shout L1
 node file extra/Cargo.toml
@@ -53,7 +53,7 @@ node file other/Cargo.toml
 node file other/src/lib.rs
 node type other/src/lib.rs::Cursor L1
 node method other/src/lib.rs::Cursor::join L8
-node method other/src/lib.rs::Cursor::next L4
+node method other/src/lib.rs::Cursor::next L4-6
 node function other/src/lib.rs::from_str L13
 node function other/src/lib.rs::helper L11
 edge contains app/src/main.rs -> app/src/main.rs::App
@@ -93,6 +93,7 @@ edge calls app/src/main.rs::main -> core/src/lib.rs::Counter::open via path
 edge calls app/src/main.rs::main -> core/src/util.rs::shout via import
 edge calls app/src/main.rs::make -> core/src/lib.rs::Counter::new via path
 edge calls app/src/main.rs::make_later -> core/src/lib.rs::Counter::new via path
+edge calls app/src/main.rs::renamed -> extra/src/lib.rs::ping via path
 edge calls app/src/main.rs::untyped -> app/src/main.rs::formats via file
 edge calls app/src/main.rs::untyped -> app/src/main.rs::helper via file
 edge calls app/src/main.rs::unwrapped -> core/src/lib.rs::Counter::bump via type
@@ -140,4 +141,3 @@ edge contains other/src/lib.rs -> other/src/lib.rs::from_str
 edge contains other/src/lib.rs -> other/src/lib.rs::helper
 edge contains other/src/lib.rs::Cursor -> other/src/lib.rs::Cursor::join
 edge contains other/src/lib.rs::Cursor -> other/src/lib.rs::Cursor::next
-edge calls app/src/main.rs::renamed -> extra/src/lib.rs::ping via path

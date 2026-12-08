@@ -31,6 +31,7 @@ impl Resolver<'_> {
                     kind: "section".to_owned(),
                     file: s.path.clone(),
                     line: section.line,
+                    end: 0,
                     words: vec![],
                     summary: String::new(),
                 });

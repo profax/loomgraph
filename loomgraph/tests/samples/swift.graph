@@ -1,57 +1,57 @@
 node file Runner/AppDelegate.swift
-node type Runner/AppDelegate.swift::AppDelegate L8
-node method Runner/AppDelegate.swift::AppDelegate::application L9
-node method Runner/AppDelegate.swift::AppDelegate::register L19
-node type Runner/AppDelegate.swift::Base L4
+node type Runner/AppDelegate.swift::AppDelegate L8-16
+node method Runner/AppDelegate.swift::AppDelegate::application L9-15
+node method Runner/AppDelegate.swift::AppDelegate::register L19-21
+node type Runner/AppDelegate.swift::Base L4-6
 node method Runner/AppDelegate.swift::Base::setup L5
 node file Runner/Commands.swift
 node method Runner/Commands.swift::Array::append L71
 node interface Runner/Commands.swift::Command L3
-node type Runner/Commands.swift::Kind L17
+node type Runner/Commands.swift::Kind L17-20
 node method Runner/Commands.swift::Kind::file L19
 node method Runner/Commands.swift::Kind::named L18
-node type Runner/Commands.swift::Name L9
-node type Runner/Commands.swift::Name::Element L10
+node type Runner/Commands.swift::Name L9-15
+node type Runner/Commands.swift::Name::Element L10-14
 node method Runner/Commands.swift::Name::Element::blank L13
 node method Runner/Commands.swift::Name::Element::long L12
-node type Runner/Commands.swift::Parser L44
+node type Runner/Commands.swift::Parser L44-46
 node method Runner/Commands.swift::Parser::parse L45
 node interface Runner/Commands.swift::Parsing L1
 node method Runner/Commands.swift::Parsing::parse L6
-node type Runner/Commands.swift::Reader L48
-node method Runner/Commands.swift::Reader::read L52
-node type Runner/Commands.swift::Shelf L60
+node type Runner/Commands.swift::Reader L48-58
+node method Runner/Commands.swift::Reader::read L52-57
+node type Runner/Commands.swift::Shelf L60-62
 node method Runner/Commands.swift::Shelf::first L61
 node method Runner/Commands.swift::StringProtocol::wrapped L65
-node type Runner/Commands.swift::Tool L22
-node type Runner/Commands.swift::Tool::Add L25
-node method Runner/Commands.swift::Tool::Add::run L26
+node type Runner/Commands.swift::Tool L22-34
+node type Runner/Commands.swift::Tool::Add L25-33
+node method Runner/Commands.swift::Tool::Add::run L26-32
 node method Runner/Commands.swift::Tool::format L23
-node type Runner/Commands.swift::ToolTests L40
+node type Runner/Commands.swift::ToolTests L40-42
 node method Runner/Commands.swift::ToolTests::testParse L41
 node method Runner/Commands.swift::XCTest::assertParse L37
 node function Runner/Commands.swift::banner L68
-node function Runner/Commands.swift::collect L74
-node function Runner/Commands.swift::fill L80
+node function Runner/Commands.swift::collect L74-78
+node function Runner/Commands.swift::fill L80-84
 node file Runner/Names.swift
-node type Runner/Names.swift::Flag L20
-node type Runner/Names.swift::Help L15
-node type Runner/Names.swift::Options L27 [place custom says both function spec case item]
-node method Runner/Names.swift::Options::all L33
-node method Runner/Names.swift::Options::items L40
+node type Runner/Names.swift::Flag L20-23
+node type Runner/Names.swift::Help L15-17
+node type Runner/Names.swift::Options L27-43 [place custom says both function spec case item]
+node method Runner/Names.swift::Options::all L33-38
+node method Runner/Names.swift::Options::items L40-42
 node method Runner/Names.swift::Options::make L31
-node type Runner/Names.swift::Spec L1
-node type Runner/Names.swift::Spec::Item L2
+node type Runner/Names.swift::Spec L1-9
+node type Runner/Names.swift::Spec::Item L2-5
 node method Runner/Names.swift::Spec::Item::custom L4
 node method Runner/Names.swift::Spec::Item::short L3
 node method Runner/Names.swift::Spec::custom L7
 node file Runner/Options.swift
-node type Runner/Options.swift::Box L7
-node type Runner/Options.swift::Option L2
-node type Runner/Options.swift::Settings L11
+node type Runner/Options.swift::Box L7-9
+node type Runner/Options.swift::Option L2-5
+node type Runner/Options.swift::Settings L11-14
 node file Runner/Plugin.swift
-node interface Runner/Plugin.swift::Attaching L1
-node type Runner/Plugin.swift::Plugin L5
+node interface Runner/Plugin.swift::Attaching L1-3
+node type Runner/Plugin.swift::Plugin L5-7
 node method Runner/Plugin.swift::Plugin::attach L6
 node function Runner/Plugin.swift::helper L9
 node module module:swift:Flutter

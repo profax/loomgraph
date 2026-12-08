@@ -908,6 +908,7 @@ mod fixture {
             kind: kind.to_owned(),
             file: file.to_owned(),
             line,
+            end: line,
             words: vec![],
             summary: String::new(),
         }

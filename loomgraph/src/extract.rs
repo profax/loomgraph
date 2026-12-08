@@ -87,6 +87,8 @@ pub struct Def {
     pub owners: Vec<String>,
     /// 1-based.
     pub line: u32,
+    /// The last line of its code.
+    pub end: u32,
     /// The type a method declares it returns: Java, C#, PHP.
     pub returns: Option<String>,
     /// The type a C# extension method or a Kotlin extension function
@@ -678,6 +680,7 @@ fn embedded_tables(root: Node, source: &[u8], out: &mut FileFacts) {
                 out.defs.push(Def {
                     name: sql_name(&d.name),
                     line: if raw { at + d.line - 1 } else { at },
+                    end: if raw { at + d.end - 1 } else { at },
                     ..d
                 });
             }
@@ -901,6 +904,21 @@ pub(crate) fn line_of(node: Node) -> u32 {
     u32::try_from(node.start_position().row + 1).unwrap_or(u32::MAX)
 }
 
+/// The rule a CSS class selector stands at the head of: the code of a class
+/// is what the rule sets, not the selector.
+fn css_rule<'t>(node: Node<'t>, source: &Code<'t>) -> Option<Node<'t>> {
+    let mut at = (node.kind() == "class_selector").then_some(node)?;
+    while at.kind() != "rule_set" {
+        at = source.parent(at)?;
+    }
+    Some(at)
+}
+
+/// The last line `node` has text on, 1-based.
+pub(crate) fn end_of(node: Node) -> u32 {
+    u32::try_from(last_row(node) + 1).unwrap_or(u32::MAX)
+}
+
 /// A file's bytes and its tree, for walks up and along the tree.
 /// `Node::parent` and the sibling of a node walk down from the root each
 /// time, so a walk from a node `d` levels deep by them takes `d` squared
@@ -1107,6 +1125,7 @@ fn definitions<'t>(
                 .name_line
                 .filter(|&l| l >= line_of(hit.node))
                 .unwrap_or_else(|| line_of(hit.node)),
+            end: end_of(css_rule(hit.node, source).unwrap_or(hit.node)),
             returns,
             extends,
             block: (lang == Lang::Kotlin)

@@ -1,31 +1,31 @@
 node module module:java:org.slf4j
 node file src/main/java/com/example/app/Base.java
-node type src/main/java/com/example/app/Base.java::Base L3
-node method src/main/java/com/example/app/Base.java::Base::log L6
+node type src/main/java/com/example/app/Base.java::Base L3-9
+node method src/main/java/com/example/app/Base.java::Base::log L6-8
 node file src/main/java/com/example/app/Named.java
-node interface src/main/java/com/example/app/Named.java::Named L3
+node interface src/main/java/com/example/app/Named.java::Named L3-5
 node file src/main/java/com/example/app/Plugin.java
-node interface src/main/java/com/example/app/Plugin.java::Plugin L3
+node interface src/main/java/com/example/app/Plugin.java::Plugin L3-5
 node file src/main/java/com/example/app/Runner.java
-node type src/main/java/com/example/app/Runner.java::Runner L9
-node type src/main/java/com/example/app/Runner.java::Runner::Helper L62
-node method src/main/java/com/example/app/Runner.java::Runner::Helper::again L65
+node type src/main/java/com/example/app/Runner.java::Runner L9-69
+node type src/main/java/com/example/app/Runner.java::Runner::Helper L62-68
+node method src/main/java/com/example/app/Runner.java::Runner::Helper::again L65-67
 node method src/main/java/com/example/app/Runner.java::Runner::Helper::help L63
-node method src/main/java/com/example/app/Runner.java::Runner::assist L30 [method declared type local field]
-node method src/main/java/com/example/app/Runner.java::Runner::assistField L35
-node method src/main/java/com/example/app/Runner.java::Runner::chain L40 [method tree returns its declared type]
-node method src/main/java/com/example/app/Runner.java::Runner::fromCall L44
-node method src/main/java/com/example/app/Runner.java::Runner::halt L55 [literal no edge methods named like tree type outside]
-node method src/main/java/com/example/app/Runner.java::Runner::make L49
-node method src/main/java/com/example/app/Runner.java::Runner::name L23
-node method src/main/java/com/example/app/Runner.java::Runner::run L15
+node method src/main/java/com/example/app/Runner.java::Runner::assist L30-33 [method declared type local field]
+node method src/main/java/com/example/app/Runner.java::Runner::assistField L35-37
+node method src/main/java/com/example/app/Runner.java::Runner::chain L40-42 [method tree returns its declared type]
+node method src/main/java/com/example/app/Runner.java::Runner::fromCall L44-47
+node method src/main/java/com/example/app/Runner.java::Runner::halt L55-58 [literal no edge methods named like tree type outside]
+node method src/main/java/com/example/app/Runner.java::Runner::make L49-51
+node method src/main/java/com/example/app/Runner.java::Runner::name L23-25
+node method src/main/java/com/example/app/Runner.java::Runner::run L15-20
 node method src/main/java/com/example/app/Runner.java::Runner::start L27
 node method src/main/java/com/example/app/Runner.java::Runner::stop L60
 node file src/main/java/com/example/app/util/Strings.java
-node type src/main/java/com/example/app/util/Strings.java::Strings L3
+node type src/main/java/com/example/app/util/Strings.java::Strings L3-13
 node constant src/main/java/com/example/app/util/Strings.java::Strings::MAX L4
-node method src/main/java/com/example/app/util/Strings.java::Strings::trim L6
-node method src/main/java/com/example/app/util/Strings.java::Strings::upper L10
+node method src/main/java/com/example/app/util/Strings.java::Strings::trim L6-8
+node method src/main/java/com/example/app/util/Strings.java::Strings::upper L10-12
 edge contains src/main/java/com/example/app/Base.java -> src/main/java/com/example/app/Base.java::Base
 edge contains src/main/java/com/example/app/Base.java::Base -> src/main/java/com/example/app/Base.java::Base::log
 edge contains src/main/java/com/example/app/Named.java -> src/main/java/com/example/app/Named.java::Named

@@ -21,6 +21,7 @@ fn listing(graph: &Graph) -> String {
     for n in &graph.nodes {
         let _ = match n.line {
             0 => write!(out, "node {} {}", n.kind, n.id),
+            line if n.end > line => write!(out, "node {} {} L{line}-{}", n.kind, n.id, n.end),
             line => write!(out, "node {} {} L{line}", n.kind, n.id),
         };
         if !n.words.is_empty() {

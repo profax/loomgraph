@@ -1,23 +1,23 @@
 node file main.tf
-node resource main.tf::aws_eip.lone L39
-node resource main.tf::aws_instance.web L14
-node resource main.tf::aws_security_group.sg L22
-node resource main.tf::data.aws_ami.ubuntu L10
+node resource main.tf::aws_eip.lone L39-42
+node resource main.tf::aws_instance.web L14-20
+node resource main.tf::aws_security_group.sg L22-26
+node resource main.tf::data.aws_ami.ubuntu L10-12
 node constant main.tf::local.enabled L3
 node constant main.tf::local.name L2
-node module main.tf::module.network L28
-node constant main.tf::output.ip L33
-node resource main.tf::provider.aws L6
+node module main.tf::module.network L28-31
+node constant main.tf::output.ip L33-35
+node resource main.tf::provider.aws L6-8
 node package modules/network/
 node file modules/network/main.tf
-node resource modules/network/main.tf::aws_subnet.this L5
-node constant modules/network/main.tf::var.cidr L1
+node resource modules/network/main.tf::aws_subnet.this L5-7
+node constant modules/network/main.tf::var.cidr L1-3
 node file modules/network/outputs.tf
-node constant modules/network/outputs.tf::output.subnet_id L1
+node constant modules/network/outputs.tf::output.subnet_id L1-3
 node file outputs.tf
-node constant outputs.tf::output.subnet L1
+node constant outputs.tf::output.subnet L1-3
 node file variables.tf
-node constant variables.tf::var.region L3
+node constant variables.tf::var.region L3-6
 edge contains main.tf -> main.tf::aws_eip.lone
 edge contains main.tf -> main.tf::aws_instance.web
 edge contains main.tf -> main.tf::aws_security_group.sg

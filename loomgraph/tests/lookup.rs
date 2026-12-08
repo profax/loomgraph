@@ -277,7 +277,7 @@ fn explain_shows_the_first_sentence_of_the_doc_comment() {
     dir.save("plain.py", "def bare():\n    pass\n", 0);
     let (graph, _) = build(&dir.0).expect("the folder builds");
     let show = |name: &str| {
-        loomgraph::answer::explain(&graph, name, 2000, "graph.json", false)
+        loomgraph::answer::explain(&graph, None, name, 2000, "graph.json", false)
             .unwrap_or_else(|_| panic!("{name} is one node"))
     };
     assert!(show("write_row").contains("\n  Insert one row into the ledger table.\n"));
@@ -299,12 +299,82 @@ fn explain_shows_the_first_sentence_of_the_doc_comment() {
     );
 }
 
+/// `explain` on the project at `dir`, for an answer of `budget` tokens.
+fn explained(dir: &Scratch, name: &str, budget: usize) -> String {
+    let (graph, _) = build(&dir.0).expect("the folder builds");
+    loomgraph::answer::explain(&graph, Some(&dir.0), name, budget, "graph.json", false)
+        .unwrap_or_else(|e| panic!("{name}: {e:?}"))
+}
+
+#[test]
+fn explain_shows_the_code_of_a_definition() {
+    let dir = Scratch::new();
+    dir.save(
+        "a.rs",
+        "fn before() {}\n\nfn twice(n: u32) -> u32 {\n    n * 2\n}\n\nfn after() { twice(1); }\n",
+        0,
+    );
+    let shown = explained(&dir, "twice", 2000);
+    assert!(
+        shown.contains("\nCode:\n3\tfn twice(n: u32) -> u32 {\n4\t    n * 2\n5\t}\n\n"),
+        "{shown}"
+    );
+    assert!(!explained(&dir, "a.rs", 2000).contains("Code:"));
+}
+
+/// Code longer than its share is cut at a line, says where the rest is and
+/// leaves the edges their half.
+#[test]
+fn long_code_is_cut_and_leaves_room_for_the_edges() {
+    let dir = Scratch::new();
+    let mut text = "fn long() {\n".to_owned();
+    for n in 0..400 {
+        text.push_str(&format!("    step({n});\n"));
+    }
+    text.push_str("}\nfn step(n: u32) {}\n");
+    for n in 0..100 {
+        text.push_str(&format!("fn caller_{n}() {{ long(); }}\n"));
+    }
+    dir.save("a.rs", &text, 0);
+    let shown = explained(&dir, "long", 1000);
+    let cut = shown
+        .lines()
+        .find(|l| l.starts_with("... "))
+        .expect("the code is cut");
+    assert!(cut.ends_with("-402"), "{cut}");
+    assert!(shown.matches("::caller_").count() > 3, "{shown}");
+    assert!(shown.len() < 4000, "{}", shown.len());
+}
+
+/// A clone can carry a graph that names any file of the machine: code is
+/// read only from inside the project.
+#[test]
+fn code_outside_the_project_is_not_read() {
+    let dir = Scratch::new();
+    dir.save("secret.rs", "fn key() { hidden(); }\n", 0);
+    dir.save("project/a.rs", "fn key() { open(); }\n", 0);
+    let root = dir.0.join("project");
+    let (mut graph, _) = build(&root).expect("the folder builds");
+    let show = |graph: &Graph| {
+        loomgraph::answer::explain(graph, Some(&root), "key", 2000, "graph.json", false)
+            .expect("key is one node")
+    };
+    assert!(show(&graph).contains("open();"));
+    let node = graph.nodes.iter_mut().find(|n| n.label == "key");
+    node.expect("key is a node").file = "../secret.rs".to_owned();
+    let shown = show(&graph);
+    assert!(
+        !shown.contains("hidden") && !shown.contains("Code:"),
+        "{shown}"
+    );
+}
+
 /// What `explain` shows under the node `name` of `file`, if anything.
 fn summary_of(file: &str, text: &str, name: &str) -> Option<String> {
     let dir = Scratch::new();
     dir.save(file, text, 0);
     let (graph, _) = build(&dir.0).expect("the folder builds");
-    let shown = loomgraph::answer::explain(&graph, name, 2000, "graph.json", false)
+    let shown = loomgraph::answer::explain(&graph, None, name, 2000, "graph.json", false)
         .unwrap_or_else(|e| panic!("{name}: {e:?}"));
     let after = shown.lines().skip_while(|l| !l.starts_with("NODE ")).nth(1);
     after?.strip_prefix("  ").map(str::to_owned)

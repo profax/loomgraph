@@ -1,33 +1,33 @@
 node file lib/app/format.ex
-node module lib/app/format.ex::App.Format L1
+node module lib/app/format.ex::App.Format L1-4
 node function lib/app/format.ex::App.Format::lower L3
 node function lib/app/format.ex::App.Format::shout L2
 node file lib/app/helper.ex
-node module lib/app/helper.ex::App.Helper L1
+node module lib/app/helper.ex::App.Helper L1-3
 node function lib/app/helper.ex::App.Helper::help L2
 node file lib/app/job.ex
-node module lib/app/job.ex::App.Job L1
-node interface lib/app/job.ex::App.Proto L5
+node module lib/app/job.ex::App.Job L1-3
+node interface lib/app/job.ex::App.Proto L5-7
 node method lib/app/job.ex::App.Proto::size L6
 node function lib/app/job.ex::size L10
 node file lib/app/runner.ex
-node module lib/app/runner.ex::App.Runner L1
-node module lib/app/runner.ex::App.Runner::Inner L42
+node module lib/app/runner.ex::App.Runner L1-45
+node module lib/app/runner.ex::App.Runner::Inner L42-44
 node function lib/app/runner.ex::App.Runner::Inner::go L43
 node function lib/app/runner.ex::App.Runner::finish L39
-node function lib/app/runner.ex::App.Runner::full L20
-node function lib/app/runner.ex::App.Runner::halt L29 [belongs inner variable lower module imported only shout go none these lands anywhere hidden private strings]
+node function lib/app/runner.ex::App.Runner::full L20-24
+node function lib/app/runner.ex::App.Runner::halt L29-34 [belongs inner variable lower module imported only shout go none these lands anywhere hidden private strings]
 node function lib/app/runner.ex::App.Runner::helper L36
-node function lib/app/runner.ex::App.Runner::run L10
+node function lib/app/runner.ex::App.Runner::run L10-18
 node function lib/app/runner.ex::App.Runner::step L38
 node function lib/app/runner.ex::App.Runner::stop L40
 node file lib/app/util/strings.ex
-node module lib/app/util/strings.ex::App.Util.Strings L1
+node module lib/app/util/strings.ex::App.Util.Strings L1-5
 node function lib/app/util/strings.ex::App.Util.Strings::hidden L4
 node function lib/app/util/strings.ex::App.Util.Strings::trim L2
 node function lib/app/util/strings.ex::App.Util.Strings::upper L3
 node file test/app/runner_test.exs
-node module test/app/runner_test.exs::App.RunnerTest L1
+node module test/app/runner_test.exs::App.RunnerTest L1-9
 edge contains lib/app/format.ex -> lib/app/format.ex::App.Format
 edge contains lib/app/format.ex::App.Format -> lib/app/format.ex::App.Format::lower
 edge contains lib/app/format.ex::App.Format -> lib/app/format.ex::App.Format::shout

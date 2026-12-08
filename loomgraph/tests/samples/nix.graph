@@ -1,17 +1,17 @@
 node file flake.nix
-node function flake.nix::outputs L2
+node function flake.nix::outputs L2-6
 node file hosts/laptop/default.nix
 node constant hosts/laptop/default.nix::ripgrep-all L4
 node file hosts/laptop/hardware.nix
 node file lib/units.nix
-node function lib/units.nix::daily L3
+node function lib/units.nix::daily L3-7
 node module module:nix:git
 node module module:nix:python3
 node module module:nix:ripgrep
 node module module:nix:rsync
 node file modules/backup.nix
 node script modules/backup.nix::backup-notify.service L16
-node script modules/backup.nix::backup.service L10
+node script modules/backup.nix::backup.service L10-13
 node script modules/backup.nix::backup.timer L14
 node function modules/backup.nix::command L7
 node constant modules/backup.nix::run L6

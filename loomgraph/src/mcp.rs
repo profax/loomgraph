@@ -196,8 +196,11 @@ impl Server {
                 let root = fresh::project(&folder)?;
                 Ok(answer::ask(graph, Some(&root), question, *options, &shown, false).text)
             }
-            Request::Explain(node, budget) => answer::explain(graph, node, *budget, &shown, false)
-                .map_err(|f| f.message().to_owned()),
+            Request::Explain(node, budget) => {
+                let root = fresh::project(&folder)?;
+                answer::explain(graph, Some(&root), node, *budget, &shown, false)
+                    .map_err(|f| f.message().to_owned())
+            }
             Request::Path(from, to) => answer::route(graph, from, to, &shown, false)
                 .map(|reply| reply.text)
                 .map_err(|f| f.message().to_owned()),

@@ -1,45 +1,45 @@
 node module module:javascript:express
 node file src/App.tsx
-node function src/App.tsx::App L3
-node function src/App.tsx::Panel L8
+node function src/App.tsx::App L3-6
+node function src/App.tsx::Panel L8-10
 node file src/index.ts
-node type src/index.ts::FileStore L11
-node method src/index.ts::FileStore::name L12
-node interface src/index.ts::Named L7
+node type src/index.ts::FileStore L11-15
+node method src/index.ts::FileStore::name L12-14
+node interface src/index.ts::Named L7-9
 node method src/index.ts::Named::name L8
-node function src/index.ts::open L17
-node function src/index.ts::split L25
+node function src/index.ts::open L17-23
+node function src/index.ts::split L25-27
 node file src/shadow.ts
 node constant src/shadow.ts::first L8
-node function src/shadow.ts::pick L4 [parameter carries imported name no read file]
+node function src/shadow.ts::pick L4-6 [parameter carries imported name no read file]
 node file src/store.ts
-node type src/store.ts::Store L1
+node type src/store.ts::Store L1-9
 node method src/store.ts::Store::constructor L2
-node method src/store.ts::Store::save L4
+node method src/store.ts::Store::save L4-6
 node method src/store.ts::Store::write L8
 node file src/typed.ts
-node type src/typed.ts::Cache L11
+node type src/typed.ts::Cache L11-51
 node method src/typed.ts::Cache::#evict L50
-node method src/typed.ts::Cache::awaited L36
-node method src/typed.ts::Cache::byField L16
-node method src/typed.ts::Cache::byNew L41
-node method src/typed.ts::Cache::byParameter L28
-node method src/typed.ts::Cache::byResult L20
+node method src/typed.ts::Cache::awaited L36-39
+node method src/typed.ts::Cache::byField L16-18
+node method src/typed.ts::Cache::byNew L41-44
+node method src/typed.ts::Cache::byParameter L28-30
+node method src/typed.ts::Cache::byResult L20-22
 node method src/typed.ts::Cache::constructor L14
-node method src/typed.ts::Cache::fetch L46
-node method src/typed.ts::Cache::privateMethod L24
-node method src/typed.ts::Cache::untyped L32
-node type src/typed.ts::Repo L3
-node method src/typed.ts::Repo::find L4
+node method src/typed.ts::Cache::fetch L46-48
+node method src/typed.ts::Cache::privateMethod L24-26
+node method src/typed.ts::Cache::untyped L32-34
+node type src/typed.ts::Repo L3-9
+node method src/typed.ts::Repo::find L4-6
 node method src/typed.ts::Repo::save L8
-node function src/typed.ts::global L53
+node function src/typed.ts::global L53-56
 node file src/util.ts
 node constant src/util.ts::MAX_PATH L3
 node constant src/util.ts::SEP L4
 node function src/util.ts::clean L1
-node function src/util.ts::encode L14
+node function src/util.ts::encode L14-17
 node constant src/util.ts::encoder L11
-node function src/util.ts::join L6
+node function src/util.ts::join L6-8
 node constant src/util.ts::separators L10
 node file tsconfig.json
 edge contains src/App.tsx -> src/App.tsx::App
