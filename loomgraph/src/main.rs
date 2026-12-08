@@ -9,6 +9,7 @@ use loomgraph::answer;
 use loomgraph::fresh;
 use loomgraph::graph::Graph;
 use loomgraph::query::Options;
+use loomgraph::update;
 
 /// The release builds for Linux are static, with musl, whose own allocator
 /// makes a build of the graph twice as long.
@@ -118,9 +119,17 @@ enum Command {
     /// Connect loomgraph to the agents on this machine: the plugin for
     /// Claude Code, the MCP server and a plugin for Antigravity, the MCP
     /// server for Codex, Gemini CLI and Cursor
-    Install,
+    Install {
+        /// Only bring the plugins an earlier `install` set up to this
+        /// version; an update runs this
+        #[arg(long, hide = true)]
+        only_installed: bool,
+    },
     /// Disconnect loomgraph from the agents on this machine
     Uninstall,
+    /// Update loomgraph to the latest release now; a program taken from a
+    /// release also does so by itself once a day
+    Update,
     /// What the Claude Code plugin runs on its events; reads the event's
     /// JSON on stdin
     Hook {
@@ -191,8 +200,13 @@ fn main() -> ExitCode {
         } => run_link_docs(&model, calls, dry_run).map_err(Exit::from),
         Command::Status => run_status().map_err(Exit::from),
         Command::Mcp => run_mcp().map_err(Exit::from),
-        Command::Install => run_install(true),
-        Command::Uninstall => run_install(false),
+        Command::Install { only_installed } => run_install(if only_installed {
+            Connect::Refresh
+        } else {
+            Connect::Install
+        }),
+        Command::Uninstall => run_install(Connect::Uninstall),
+        Command::Update => run_update().map_err(Exit::from),
         Command::Hook { event } => {
             run_hook(&event);
             Ok(())
@@ -479,10 +493,14 @@ fn run_status() -> Result<(), String> {
             }
         );
     }
+    if let Some(why) = update::failure() {
+        println!("The last check for a newer loomgraph failed: {why}");
+    }
     Ok(())
 }
 
 fn run_mcp() -> Result<(), String> {
+    update::start();
     let here = std::env::current_dir().map_err(|e| e.to_string())?;
     loomgraph::mcp::serve(std::io::stdin().lock(), std::io::stdout().lock(), &here)
         .map_err(|e| format!("can't answer: {e}"))
@@ -497,7 +515,10 @@ fn run_hook(event: &HookEvent) {
                 println!("{answer}");
             }
         }
-        HookEvent::Refresh => loomgraph::hook::refresh(input),
+        HookEvent::Refresh => {
+            update::start();
+            loomgraph::hook::refresh(input);
+        }
         HookEvent::PreToolUse => {
             let told = loomgraph::hook::marks()
                 .and_then(|marks| loomgraph::hook::pre_tool_use(input, &marks));
@@ -508,19 +529,40 @@ fn run_hook(event: &HookEvent) {
     }
 }
 
-fn run_install(install: bool) -> Result<(), Exit> {
-    let report = if install {
-        let exe = std::env::current_exe()
-            .and_then(std::fs::canonicalize)
-            .map_err(|e| format!("can't tell where loomgraph is: {e}"))?;
-        loomgraph::install::install(&exe)
-    } else {
-        loomgraph::install::uninstall()
+#[derive(Clone, Copy)]
+enum Connect {
+    Install,
+    Refresh,
+    Uninstall,
+}
+
+fn run_install(what: Connect) -> Result<(), Exit> {
+    let exe = std::env::current_exe()
+        .and_then(std::fs::canonicalize)
+        .map_err(|e| format!("can't tell where loomgraph is: {e}"));
+    let (report, done) = match what {
+        Connect::Install => (loomgraph::install::install(&exe?), "connected"),
+        Connect::Refresh => (loomgraph::install::refresh(&exe?), "brought up to date"),
+        Connect::Uninstall => (loomgraph::install::uninstall(), "disconnected"),
     };
     print!("{}", report.text);
     if report.failed {
-        let done = if install { "connected" } else { "disconnected" };
         return Err(Exit::Error(format!("not every agent was {done}")));
+    }
+    Ok(())
+}
+
+fn run_update() -> Result<(), String> {
+    let updater = update::Updater::own()?;
+    match updater.run()? {
+        update::Outcome::Latest => {
+            println!("loomgraph {} is the latest release.", updater.version);
+        }
+        update::Outcome::Updated(version) => {
+            println!("Updated loomgraph {} to {version}.", updater.version);
+            updater.refresh_plugins()?;
+        }
+        update::Outcome::Busy => println!("Another update is running."),
     }
     Ok(())
 }

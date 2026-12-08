@@ -28,5 +28,6 @@ mod resolve;
 pub mod rust_macros;
 mod scala;
 mod summary;
+pub mod update;
 pub mod view;
 mod zig;

@@ -71,12 +71,18 @@ links a model adds when asked.
    loomgraph install
    ```
 
-To upgrade, put the new program in place of the old one and run
-`loomgraph install` again.
+From then on loomgraph updates itself. Once a day, when an agent starts a
+session, it asks GitHub for the latest release in the background, checks the
+archive against its checksum, puts the new program in place of the old one
+and brings the plugins that `install` set up to the same version. It uses the
+system's `curl` and `tar`. `loomgraph update` does the same at once and says
+how it went; `loomgraph status` says why the last check failed, if it did.
+Set `LOOMGRAPH_NO_UPDATE=1` to turn the daily check off. Version 0.1.0 can't
+update itself yet: repeat the steps above once.
 
 Instead of steps 1 and 2, you can build loomgraph from source. It needs git,
-a C compiler and Rust 1.100 or later, takes a few minutes and goes to
-`~/.cargo/bin`:
+a C compiler and Rust 1.100 or later, takes a few minutes, goes to
+`~/.cargo/bin` and doesn't update itself:
 
 ```
 cargo install --locked --git https://github.com/profax/loomgraph loomgraph
@@ -109,6 +115,7 @@ cargo install --locked --git https://github.com/profax/loomgraph loomgraph
 | `loomgraph mcp` | `query`, `explain`, `path` and linking the documents as MCP tools, for agents | Works |
 | `loomgraph link-docs` | Asks a model what each section of the documents is about, and adds those links | Works |
 | `loomgraph status` | What the graph holds, how many sections wait for a model's links and which files were not read | Works |
+| `loomgraph update` | Updates loomgraph to the latest release now | Works |
 
 `build` reads the files that `.gitignore`, `.ignore` and your global git
 ignore file don't exclude. Every file
@@ -258,7 +265,7 @@ loomgraph install
 
 connects loomgraph to the agents it finds on this machine: Claude Code gets
 the plugin, Antigravity the MCP server and a plugin of its own, Codex, Gemini
-CLI and Cursor the MCP server. An agent that isn't there is skipped. Run it again after loomgraph moves or is upgraded;
+CLI and Cursor the MCP server. An agent that isn't there is skipped. Run it again after loomgraph moves or you replace it by hand;
 `loomgraph uninstall` takes it all back.
 
 **Claude Code.** The plugin in `plugin/` has Claude ask the graph before it

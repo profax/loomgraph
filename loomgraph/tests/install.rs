@@ -48,7 +48,7 @@ impl Machine {
 
     fn run(&self, command: &str) -> Output {
         Command::new(env!("CARGO_BIN_EXE_loomgraph"))
-            .arg(command)
+            .args(command.split(' '))
             .env_clear()
             .env("PATH", &self.bin.0)
             .env("HOME", &self.home.0)
@@ -509,4 +509,38 @@ fn install_says_when_the_hooks_wont_find_loomgraph_on_path() {
         !said.contains("PATH") && said.contains("plugin installed"),
         "{said}"
     );
+}
+
+/// After an update: the plugins on this machine become the new program's,
+/// and no agent is connected that was not.
+#[test]
+fn an_update_refreshes_only_the_plugins_already_installed() {
+    let machine = Machine::new(&["claude", "codex", "agy"]);
+    let out = machine.run("install --only-installed");
+    assert!(out.status.success(), "{out:?}");
+    assert!(machine.calls().is_empty(), "{:?}", machine.calls());
+    assert!(!machine.home.0.join(".local/share/loomgraph").exists());
+
+    assert!(machine.run("install").status.success());
+    let data = machine.home.0.join(".local/share/loomgraph");
+    let skills = [
+        data.join("claude/plugin/skills/loomgraph/SKILL.md"),
+        data.join("antigravity/skills/loomgraph/SKILL.md"),
+    ];
+    let new: Vec<String> = skills
+        .iter()
+        .map(|s| fs::read_to_string(s).unwrap())
+        .collect();
+    for skill in &skills {
+        fs::write(skill, "of the old version").unwrap();
+    }
+    fs::remove_file(machine.home.0.join("calls")).unwrap();
+    let out = machine.run("install --only-installed");
+    assert!(out.status.success(), "{out:?}");
+    for (skill, new) in skills.iter().zip(&new) {
+        assert_eq!(&fs::read_to_string(skill).unwrap(), new);
+    }
+    let calls = machine.calls();
+    assert!(calls.iter().all(|c| c.starts_with("agy ")), "{calls:?}");
+    assert!(calls.iter().any(|c| c.starts_with("agy plugin install")));
 }

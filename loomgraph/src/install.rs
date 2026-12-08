@@ -139,6 +139,27 @@ pub fn install(exe: &Path) -> Report {
     report
 }
 
+/// Brings the plugins an earlier `install` wrote to this program's version,
+/// and connects no one else. The MCP servers run `exe` by its path, which an
+/// update keeps.
+#[must_use]
+pub fn refresh(exe: &Path) -> Report {
+    let mut report = Report::default();
+    let kept = |agent| data().is_some_and(|data| data.join(agent).is_dir());
+    if kept(CLAUDE) {
+        report.line(
+            "Claude Code",
+            write_claude().map(|_| "plugin updated".into()),
+        );
+    }
+    if kept(ANTIGRAVITY)
+        && let Some(agy) = program("agy")
+    {
+        report.line("Antigravity", install_agy(&agy, &exe.to_string_lossy()));
+    }
+    report
+}
+
 /// Disconnects every agent found; what was never connected is left as is.
 #[must_use]
 pub fn uninstall() -> Report {
@@ -227,14 +248,20 @@ fn remove_plugin(agent: &str) -> Result<(), String> {
     }
 }
 
-/// Writes the plugin where it will stay, as a marketplace of one, and has
-/// Claude Code install it from there. Claude Code reads a plugin from a
-/// folder in place, so writing the files again is all an upgrade takes.
-fn install_claude(claude: &Path) -> Result<String, String> {
+/// Writes Claude Code's plugin where it will stay, as a marketplace of one.
+/// Claude Code reads a plugin from a folder in place, so writing the files
+/// again is all an upgrade takes.
+fn write_claude() -> Result<PathBuf, String> {
     let dir = data().ok_or(NO_HOME)?.join(CLAUDE);
     for (path, text) in PLUGIN {
         save(&dir.join(path), text)?;
     }
+    Ok(dir)
+}
+
+/// Writes the plugin and has Claude Code install it from there.
+fn install_claude(claude: &Path) -> Result<String, String> {
+    let dir = write_claude()?;
     let source = dir.to_string_lossy();
     run(
         claude,

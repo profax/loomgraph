@@ -2,6 +2,22 @@
 
 Notable changes, newest first.
 
+## 0.2.0 (2026-12-08)
+
+- loomgraph updates itself: once a day, when an agent starts a session, and
+  at once with `loomgraph update`. `LOOMGRAPH_NO_UPDATE=1` turns the daily
+  check off. Version 0.1.0 can't, so install this one by hand.
+- `path` gives the chain of calls between two functions, however long, before
+  a shorter way through the files that hold them.
+- `query` also searches the text under the headings of the documents and
+  shows up to three sections, each with the line that answers best.
+- A file with no extension, such as `bin/tool`, is read in the language its
+  `#!` line names.
+- `explain` shows the first sentence of a definition's doc comment or
+  docstring.
+- serde_json is updated past a bug that let deeply nested JSON crash the
+  program.
+
 ## 0.1.0 (2026-12-07)
 
 The first release, with builds for macOS, Linux and Windows.
