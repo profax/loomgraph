@@ -8,6 +8,9 @@ Notable changes, newest first.
   type, constant or file would touch. The code that uses it, step by step
   with the line of each use, the tests that reach it and the documents that
   name it.
+- `explain` shows the code of a function, type or constant, read from its
+  file, with line numbers. Code too long for the budget is cut, and the
+  answer says where the rest is.
 
 ## 0.2.0 (2026-12-08)
 

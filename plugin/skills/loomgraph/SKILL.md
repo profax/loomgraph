@@ -18,7 +18,7 @@ is missing or older than the files, so there is nothing to set up.
 | Command | Use it for |
 | --- | --- |
 | `loomgraph query "<question>"` | A question in words: "what calls save", "how is the config loaded". The matching nodes with file and line, the edges around them, and the lines of the documents that answer best. |
-| `loomgraph explain <name>` | One node: where it is defined, what it calls, what calls it, what imports or links to it. |
+| `loomgraph explain <name>` | One node: where it is defined, the code of a function, type or constant, what it calls, what calls it, what imports or links to it. |
 | `loomgraph path <a> <b>` | How one node leads to another: the chain of calls between them, else the shortest way through imports, files and links. |
 | `loomgraph impact <name>` | What a change to it would touch: what uses it, what uses that and so on, the tests that reach it and the documents that name it. Ask before changing what a function takes, returns or does. |
 
@@ -34,6 +34,7 @@ is missing or older than the files, so there is nothing to set up.
   name in the same `file`, an `imported-file`, the `folder` or the whole
   `tree`. Check the last four in the file.
 - `--json` prints the whole answer, with no budget, for when the text is cut.
-- Read files after the graph has pointed at them, for the lines you will
-  change. A subagent that searches the code can be told to start the same
+- `explain` shows the code with its line numbers and says which lines it
+  left out. Read a file after that for those lines, for what is around the
+  code, or before you change it. A subagent that searches the code can be told to start the same
   way.

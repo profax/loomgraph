@@ -58,7 +58,7 @@ enum Command {
         #[arg(long)]
         json: bool,
     },
-    /// Show a node, where it is defined and every edge it has
+    /// Show a node, where it is defined, its code and every edge it has
     Explain {
         /// The node: its id, its name as in the code (`Store::save`,
         /// `save`, `tax.Rate`) or a file's path
@@ -70,7 +70,7 @@ enum Command {
         /// About how many tokens the answer may take
         #[arg(long, default_value_t = Options::default().budget)]
         budget: usize,
-        /// Print every edge as JSON, with no budget
+        /// Print all the code and every edge as JSON, with no budget
         #[arg(long)]
         json: bool,
     },

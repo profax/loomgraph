@@ -20,24 +20,24 @@ const SEARCHES: &[&str] = &["grep", "rg", "ripgrep", "find", "fd", "ack", "ag"];
 const KEEP_MARKS: Duration = Duration::from_hours(7 * 24);
 
 const START: &str = "This project has a code graph, loomgraph. `loomgraph explain <name>` shows \
-where a function, type or file is defined, what it calls and what calls it; `loomgraph query \
+the code of a function or type, where it is defined, what it calls and what calls it; `loomgraph query \
 \"<question>\"` finds the code a question is about; `loomgraph path <a> <b>` shows how two parts \
 connect; `loomgraph impact <name>` shows what a change to it would touch, tests included. Each answers in one call what takes several searches and reads, so a question about the \
-code starts there, and files are read after it for the lines to change. A subagent sent to search \
+code starts there, and files are read after it for what the answer didn't show. A subagent sent to search \
 the code is told the same.";
 
 /// [`START`] for Antigravity, which has the graph's MCP server: the server
 /// runs loomgraph by its full path, a bare `loomgraph` in a shell may not be
 /// on `PATH`.
 const AGY_START: &str = "This project has a code graph, loomgraph, and its MCP server. The \
-tool `explain` shows where a function, type or file is defined, what it calls and what calls it; \
+tool `explain` shows the code of a function or type, where it is defined, what it calls and what calls it; \
 `query` finds the code a question is about; `path` shows how two parts connect; \
 `impact` shows what a change would touch, tests included. Each answers in one call what takes several searches and reads, so a question about the code starts there, and \
-files are read after it for the lines to change.";
+files are read after it for what the answer didn't show.";
 
 const NUDGE: &str = "This project has a code graph: ask it before searching or reading its \
 files. `loomgraph explain <name>` and `loomgraph query \"<question>\"` answer where something is \
-defined and what calls it in one call, and bring the graph up to date first. This note comes once \
+defined, what its code is and what calls it in one call, and bring the graph up to date first. This note comes once \
 a session, and once to each subagent.";
 
 /// `session-start`: in a project, the hook's output that tells the agent

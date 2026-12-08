@@ -109,7 +109,7 @@ cargo install --locked --git https://github.com/profax/loomgraph loomgraph
 | --- | --- | --- |
 | `loomgraph build [folder]` | Builds the graph of a folder, in `loomgraph-out/graph.json` | Works |
 | `loomgraph query "<question>"` | The nodes and links that answer a question | Works |
-| `loomgraph explain <node>` | A node, where it is defined and every edge it has | Works |
+| `loomgraph explain <node>` | A node, where it is defined, its code and every edge it has | Works |
 | `loomgraph path <a> <b>` | The shortest chain of edges from one node to another | Works |
 | `loomgraph impact <node>` | What a change to a node would touch: the code that uses it, the tests that reach it, the documents that name it | Works |
 | `loomgraph view` | The graph as a page to browse, in `loomgraph-out/graph.html` | Works |
@@ -173,8 +173,10 @@ that fits several nodes lists them and exits with status 3, as `path` does
 when both names are one node; a name that fits none lists close ones, if
 there are any, and exits with status 4, as does a question that matches
 nothing; two nodes with no path between them exit with 5. `explain` shows
-under the node the first sentence of its doc comment or Python docstring,
-and groups the
+under the node the first sentence of its doc comment or Python docstring
+and the code of a definition, read from its file, so a graph given with
+`--graph` has none; code that doesn't fit the budget is cut, with the lines
+left out named. It groups the
 edges by kind (called by, calls, contained in and so on), and when a group
 is too long for the budget, it counts the rest by file. Each call, read
 or inheritance between definitions says what it rests on, `via`: the
