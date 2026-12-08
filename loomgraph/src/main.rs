@@ -322,8 +322,12 @@ fn run_query(
     options: Options,
     json: bool,
 ) -> Result<(), Exit> {
+    let root = match &graph {
+        Some(_) => None,
+        None => Some(fresh::project(Path::new("."))?),
+    };
     let (graph, shown) = open(graph)?;
-    let reply = answer::ask(&graph, question, options, &shown, json);
+    let reply = answer::ask(&graph, root.as_deref(), question, options, &shown, json);
     print!("{}", reply.text);
     if reply.found {
         Ok(())

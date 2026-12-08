@@ -13,6 +13,7 @@ use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
+use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -222,21 +223,21 @@ pub fn sections_of(path: &str, text: &str, facts: &doc::DocFacts) -> Vec<Section
 /// under `root`, in the order of their files and lines.
 #[must_use]
 pub fn sections(root: &Path, graph: &Graph) -> Vec<Section> {
-    let mut out = vec![];
-    for node in &graph.nodes {
-        if node.kind != "file" || !doc::is_markdown(&node.id) {
-            continue;
-        }
-        let full = root.join(&node.id);
-        if std::fs::metadata(&full).map_or(true, |m| m.len() > MAX_PARSE) {
-            continue;
-        }
-        let Ok(text) = std::fs::read_to_string(&full) else {
-            continue;
-        };
-        out.extend(sections_of(&node.id, &text, &doc::read(&text)));
-    }
-    out
+    graph
+        .nodes
+        .par_iter()
+        .filter(|node| node.kind == "file" && doc::is_markdown(&node.id))
+        .flat_map_iter(|node| {
+            let full = root.join(&node.id);
+            std::fs::metadata(&full)
+                .ok()
+                .filter(|m| m.len() <= MAX_PARSE)
+                .and_then(|_| std::fs::read_to_string(&full).ok())
+                .map_or_else(Vec::new, |text| {
+                    sections_of(&node.id, &text, &doc::read(&text))
+                })
+        })
+        .collect()
 }
 
 /// Whether a section still waits for an answer: it has none, or its answer

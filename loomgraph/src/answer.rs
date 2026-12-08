@@ -3,11 +3,13 @@
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::fmt::Write as _;
+use std::path::Path;
 
 use serde::Serialize;
 
 use crate::graph::{Edge, Graph, Node, Via};
 use crate::lookup::{self, Found, Link, Route, Step, find, path};
+use crate::passages::{self, Passage};
 use crate::query::{Answer, Options, query};
 
 /// Why a name gave no answer. The message lists the nodes to choose from.
@@ -53,20 +55,42 @@ pub struct Reply {
     pub found: bool,
 }
 
-/// `query`: the part of the graph that answers `question`; JSON is whole,
-/// text keeps to the budget. `shown` names the graph in the text.
+/// `query`: the part of the graph that answers `question`, and the sections
+/// of the documents under `root` whose text does; JSON is whole, text keeps
+/// to the budget. `shown` names the graph in the text. A graph given as a
+/// file has no `root`: the files it was built from may be gone.
 #[must_use]
-pub fn ask(graph: &Graph, question: &str, options: Options, shown: &str, json: bool) -> Reply {
+pub fn ask(
+    graph: &Graph,
+    root: Option<&Path>,
+    question: &str,
+    options: Options,
+    shown: &str,
+    json: bool,
+) -> Reply {
     let answer = query(graph, question, options);
+    let passages = root.map_or_else(Vec::new, |root| passages::find(root, graph, question));
     let text = if json {
-        render_json(graph, &answer)
+        render_json(graph, &answer, &passages)
     } else {
-        render(graph, &answer, shown, options.budget)
+        render(graph, &answer, shown, options.budget) + &render_passages(&passages)
     };
     Reply {
         text,
-        found: !answer.seeds.is_empty(),
+        found: !answer.seeds.is_empty() || !passages.is_empty(),
     }
+}
+
+/// The passages, a line each, after the nodes and edges.
+fn render_passages(passages: &[Passage]) -> String {
+    if passages.is_empty() {
+        return String::new();
+    }
+    let mut text = "\nText of the documents that answers best:\n".to_owned();
+    for p in passages {
+        let _ = writeln!(text, "TEXT {} L{}: {}", p.section, p.line, p.text);
+    }
+    text
 }
 
 /// `explain`: the node `name` points at and every edge it has.
@@ -265,11 +289,12 @@ struct JsonAnswer<'g> {
     seeds: Vec<&'g str>,
     nodes: Vec<&'g Node>,
     edges: Vec<&'g Edge>,
+    passages: &'g [Passage],
 }
 
 /// The whole answer as JSON, with no budget.
 #[must_use]
-fn render_json(graph: &Graph, answer: &Answer) -> String {
+fn render_json(graph: &Graph, answer: &Answer, passages: &[Passage]) -> String {
     let nodes: Vec<&Node> = answer.found.iter().map(|&i| &graph.nodes[i]).collect();
     let json = JsonAnswer {
         terms: &answer.terms,
@@ -280,6 +305,7 @@ fn render_json(graph: &Graph, answer: &Answer) -> String {
             .collect(),
         edges: shown_edges(graph, &answer.found, &answer.seeds),
         nodes,
+        passages,
     };
     serde_json::to_string_pretty(&json).unwrap_or_default() + "\n"
 }

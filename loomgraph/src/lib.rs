@@ -21,6 +21,7 @@ pub mod lang;
 pub mod lookup;
 mod lua;
 pub mod mcp;
+pub mod passages;
 pub mod query;
 mod receiver;
 mod resolve;

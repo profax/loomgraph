@@ -185,7 +185,8 @@ impl Server {
         };
         let outcome = graph.and_then(|(graph, shown)| match &request {
             Request::Query(question, options) => {
-                Ok(answer::ask(graph, question, *options, &shown, false).text)
+                let root = fresh::project(&folder)?;
+                Ok(answer::ask(graph, Some(&root), question, *options, &shown, false).text)
             }
             Request::Explain(node, budget) => answer::explain(graph, node, *budget, &shown, false)
                 .map_err(|f| f.message().to_owned()),
@@ -342,7 +343,7 @@ fn tools() -> Value {
             "description": "Finds the code and documents that answer a question about the project: \
     where something is defined, what calls or uses it, what a module holds. Spell names as the code \
     does (`Store::save`, `parse_config`). Returns the matching functions, types, files and headings \
-    with file and line, and the edges around them.",
+    with file and line, the edges around them, and the lines of the documents that answer best.",
             "inputSchema": {
                 "type": "object",
                 "properties": {

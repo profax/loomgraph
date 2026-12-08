@@ -153,7 +153,10 @@ for less, in the comment just above a definition, then walks two steps
 from a section the question matches to its code, so the many sections about
 a file don't crowd out the code around it. Name things as the code spells
 them: `OrderClient`, `shipping_address`. The answer is cut to about 2000 tokens
-(`--budget`); `--json` gives all of it.
+(`--budget`); `--json` gives all of it. After the nodes and links come up
+to three sections of the documents whose text holds at least half of the
+question's words, each with the line that answers best. The text is read
+from the files, so a graph given with `--graph` has none.
 
 `explain` and `path` take a node by its id, by its name as in the code
 (`Store::save`, `save`), qualified by its file or folder as code names it

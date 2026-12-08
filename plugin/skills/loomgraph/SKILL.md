@@ -16,7 +16,7 @@ is missing or older than the files, so there is nothing to set up.
 
 | Command | Use it for |
 | --- | --- |
-| `loomgraph query "<question>"` | A question in words: "what calls save", "how is the config loaded". The matching nodes with file and line, and the edges around them. |
+| `loomgraph query "<question>"` | A question in words: "what calls save", "how is the config loaded". The matching nodes with file and line, the edges around them, and the lines of the documents that answer best. |
 | `loomgraph explain <name>` | One node: where it is defined, what it calls, what calls it, what imports or links to it. |
 | `loomgraph path <a> <b>` | How one node leads to another: the chain of calls between them, else the shortest way through imports, files and links. |
 

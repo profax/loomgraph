@@ -153,7 +153,7 @@ fn is_test(path: &str) -> bool {
 /// A Russian word changes its ending rather than adding one, so two
 /// non-ASCII words also match when they differ only in the last two letters,
 /// as one noun does in two cases.
-fn close(a: &str, b: &str) -> bool {
+pub(crate) fn close(a: &str, b: &str) -> bool {
     let (short, long) = if a.len() <= b.len() { (a, b) } else { (b, a) };
     if short.len() >= 4 && long.starts_with(short) && long.len() - short.len() <= 3 {
         return true;
@@ -191,6 +191,17 @@ struct Scored {
     best_per_term: Vec<(f64, usize)>,
 }
 
+/// The words of `question` to look for, each once, in its order.
+pub(crate) fn terms(question: &str) -> Vec<String> {
+    let mut terms: Vec<String> = vec![];
+    for t in words(question) {
+        if t.chars().count() >= 2 && !is_stopword(&t) && !terms.contains(&t) {
+            terms.push(t);
+        }
+    }
+    terms
+}
+
 fn score(graph: &Graph, question: &str) -> Scored {
     let asked: Vec<String> = question
         .split(|c: char| !(c.is_alphanumeric() || c == '_'))
@@ -202,14 +213,7 @@ fn score(graph: &Graph, question: &str) -> Scored {
         .map(|w| squash(w))
         .filter(|w| w.len() >= 3)
         .collect();
-    let mut terms: Vec<String> = vec![];
-    for w in &asked {
-        for t in words(w) {
-            if t.chars().count() >= 2 && !is_stopword(&t) && !terms.contains(&t) {
-                terms.push(t);
-            }
-        }
-    }
+    let terms = terms(question);
     let wants_tests = terms.iter().any(|t| t.starts_with("test"));
     let fields: Vec<Fields> = graph.nodes.iter().map(fields).collect();
     // How many nodes each term matches, for its weight.
