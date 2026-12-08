@@ -326,6 +326,15 @@ fn a_file_the_build_does_not_read_counts_only_by_its_name() {
     repo.save("app.log", "started\nstopped\n", 2);
     assert!(ensure(&repo.0).unwrap().1.is_none(), "the log grew");
 
+    // A name with no extension says nothing: the first line does.
+    repo.save("nohup", "started\n", 2);
+    repo.save("bin/tool", "#!/bin/sh\none() { :; }\n", 2);
+    assert!(ensure(&repo.0).unwrap().1.is_some(), "files were added");
+    repo.save("nohup", "started\nstopped\n", 3);
+    assert!(ensure(&repo.0).unwrap().1.is_none(), "this log grew too");
+    repo.save("bin/tool", "#!/bin/sh\ntwo() { :; }\n", 3);
+    assert!(ensure(&repo.0).unwrap().1.is_some(), "a script was saved");
+
     repo.save("other.log", "", 3);
     assert!(ensure(&repo.0).unwrap().1.is_some(), "a file was added");
     fs::remove_file(repo.0.join("other.log")).unwrap();

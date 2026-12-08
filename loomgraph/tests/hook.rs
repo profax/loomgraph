@@ -81,6 +81,26 @@ fn the_agent_is_told_once_a_session_when_it_searches_code() {
     ));
 }
 
+/// The first line of a file with no extension tells its language, and the
+/// hook opens only files of the project for it: SECURITY.md promises that
+/// nothing else is read.
+#[test]
+fn a_script_with_no_extension_counts_as_code_only_inside_the_project() {
+    let repo = Scratch::new();
+    let elsewhere = Scratch::new();
+    let marks = Scratch::new();
+    for dir in [&repo, &elsewhere] {
+        dir.save("bin/tool", "#!/bin/sh\none() { :; }\n", 1);
+    }
+    repo.save("LICENSE", "Free.\n", 1);
+    let read = |file: &Path| event(&repo.0, "s1", "Read", &json!({ "file_path": file }));
+    assert!(!told(&marks.0, &read(&elsewhere.0.join("bin/tool"))));
+    let around = repo.0.join("..").join(elsewhere.0.file_name().unwrap());
+    assert!(!told(&marks.0, &read(&around.join("bin/tool"))));
+    assert!(!told(&marks.0, &read(&repo.0.join("LICENSE"))));
+    assert!(told(&marks.0, &read(&repo.0.join("bin/tool"))));
+}
+
 #[test]
 fn outside_a_project_the_agent_is_not_told() {
     let dir = Scratch::new();
