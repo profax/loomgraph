@@ -88,6 +88,8 @@ struct DefRef {
     block: Option<String>,
     /// Each overload's parameters, Swift.
     params: Vec<Option<Vec<Param>>>,
+    /// The first and last lines of the overloads after the first.
+    more: Vec<(u32, u32)>,
 }
 
 pub fn resolve(sources: &[Source], manifests: &BTreeMap<String, String>) -> (Vec<Node>, Vec<Edge>) {
@@ -193,6 +195,7 @@ fn index_defs(sources: &[Source]) -> Tables<'_> {
                 let first: &mut DefRef = &mut defs[at];
                 first.sigs.push(sig);
                 first.params.push(d.params.clone());
+                first.more.push((d.line, d.end));
                 if first.block.is_none() {
                     first.block.clone_from(&d.block);
                 }
@@ -209,6 +212,7 @@ fn index_defs(sources: &[Source]) -> Tables<'_> {
                 sigs: vec![sig],
                 block: d.block.clone(),
                 params: vec![d.params.clone()],
+                more: vec![],
             });
         }
         local.push(here);
@@ -463,7 +467,7 @@ impl<'a> Resolver<'a> {
                 file: path.clone(),
                 line: def.line,
                 end: def.end,
-                more: vec![],
+                more: d.more.clone(),
                 words: def.doc.clone(),
                 summary: def.summary.clone(),
             });

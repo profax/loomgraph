@@ -153,17 +153,11 @@ pub struct Graph {
 
 impl Graph {
     /// Sorts nodes by id and edges by source, relation, target and place,
-    /// joins the nodes of one id, and drops repeated edges, keeping the
-    /// first place each was read and the most certain `via` of any.
+    /// and drops repeated edges, keeping the first place each was read and
+    /// the most certain `via` of any.
     pub fn normalize(&mut self) {
         self.nodes.sort_by(|a, b| a.id.cmp(&b.id));
-        self.nodes.dedup_by(|a, b| {
-            let same = a.id == b.id;
-            if same && a.end > 0 {
-                b.more.push((a.line, a.end));
-            }
-            same
-        });
+        self.nodes.dedup_by(|a, b| a.id == b.id);
         self.edges.sort_by(|a, b| {
             (&a.source, &a.relation, &a.target, &a.file, a.line).cmp(&(
                 &b.source,
