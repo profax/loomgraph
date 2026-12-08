@@ -432,7 +432,7 @@ mod tests {
         assert_eq!(base64(b"ab"), "YWI=");
     }
 
-    /// The owner's choice of 2026-12-03: fitting puts the graph in the
+    /// Fitting puts the graph in the
     /// middle of the window, under the settings card if need be, while a
     /// picked node stays clear of it. No browser runs here, so this reads
     /// the script.
