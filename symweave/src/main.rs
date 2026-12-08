@@ -145,6 +145,10 @@ enum Command {
         /// version; an update runs this
         #[arg(long, hide = true)]
         only_installed: bool,
+        /// Connect the agents that loomgraph, as Symweave was called, was
+        /// connected to; an update from it runs this
+        #[arg(long, hide = true, conflicts_with = "only_installed")]
+        from_loomgraph: bool,
     },
     /// Disconnect symweave from the agents on this machine
     Uninstall,
@@ -191,6 +195,9 @@ impl From<answer::Failure> for Exit {
 }
 
 fn main() -> ExitCode {
+    if let Some(code) = symweave::former::run() {
+        return code;
+    }
     let cli = Cli::parse();
     let result = match cli.command {
         Command::Build { root } => run_build(&root).map_err(Exit::from),
@@ -228,10 +235,13 @@ fn main() -> ExitCode {
         } => run_link_docs(&model, calls, dry_run).map_err(Exit::from),
         Command::Status => run_status().map_err(Exit::from),
         Command::Mcp => run_mcp().map_err(Exit::from),
-        Command::Install { only_installed } => run_install(if only_installed {
-            Connect::Refresh
-        } else {
-            Connect::Install
+        Command::Install {
+            only_installed,
+            from_loomgraph,
+        } => run_install(match (only_installed, from_loomgraph) {
+            (true, _) => Connect::Refresh,
+            (_, true) => Connect::Move,
+            _ => Connect::Install,
         }),
         Command::Uninstall => run_install(Connect::Uninstall),
         Command::Update => run_update().map_err(Exit::from),
@@ -582,6 +592,7 @@ fn run_hook(event: &HookEvent) {
 enum Connect {
     Install,
     Refresh,
+    Move,
     Uninstall,
 }
 
@@ -592,6 +603,16 @@ fn run_install(what: Connect) -> Result<(), Exit> {
     let (report, done) = match what {
         Connect::Install => (symweave::install::install(&exe?), "connected"),
         Connect::Refresh => (symweave::install::refresh(&exe?), "brought up to date"),
+        Connect::Move => {
+            let report = symweave::install::from_loomgraph(&exe?);
+            if report.failed {
+                update::not_moved(&format!(
+                    "not every agent was moved from loomgraph, run `symweave install`: {}",
+                    report.text.trim()
+                ));
+            }
+            (report, "moved from loomgraph")
+        }
         Connect::Uninstall => (symweave::install::uninstall(), "disconnected"),
     };
     print!("{}", report.text);

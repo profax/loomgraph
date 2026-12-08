@@ -11,6 +11,7 @@ pub mod doc;
 mod ecma;
 mod elixir;
 pub mod extract;
+pub mod former;
 pub mod fresh;
 mod go;
 pub mod graph;

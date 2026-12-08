@@ -649,7 +649,7 @@ pub fn agent_answer(root: &Path, graph: &Graph, reply: &Value) -> Result<Checked
 /// The program can't be started, fails, says it failed, gives no
 /// answer in time, or answers with something other than a JSON object.
 pub fn ask_claude(rules: &str, question: &str, model: &str) -> Result<Reply, String> {
-    let program = std::env::var_os("SYMWEAVE_CLAUDE").unwrap_or_else(|| "claude".into());
+    let program = crate::former::var("CLAUDE").unwrap_or_else(|| "claude".into());
     let dir = private_folder()?;
     // A file, not an argument: the list of a big tree outgrows what one
     // argument may hold.

@@ -62,3 +62,14 @@ and `tar`.
 - `SYMWEAVE_NO_UPDATE=1` turns the daily check off.
 
 Version 0.1.0 can't update itself: install a newer one by hand once.
+
+## If you have loomgraph
+
+Symweave was called loomgraph up to version 0.3. Versions 0.2 and 0.3 update
+themselves to `symweave`, in the same folder, and connect it to the same agents.
+To do it right away, run `loomgraph update`. If you got the Claude Code plugin
+from GitHub, also run `symweave install`.
+
+`loomgraph` still works after that: it runs `symweave`. Once nothing of yours
+calls it, you can delete it. The archives named `loomgraph` in a release are only
+for this update.

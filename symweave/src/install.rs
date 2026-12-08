@@ -12,6 +12,8 @@ use std::process::{Command, Output, Stdio};
 
 use serde_json::{Value, json};
 
+use crate::former;
+
 /// The plugin as a marketplace of one: the files of `plugin/` and the
 /// catalog that names it, as this build of symweave has them.
 const PLUGIN: &[(&str, &str)] = &[
@@ -78,6 +80,15 @@ impl Report {
         let _ = writeln!(self.text, "{agent}: {text}");
     }
 
+    /// Adds what failed in taking back the connections of the old name; that
+    /// there were none, or that they are gone, is not worth a line.
+    fn old_name(&mut self, old: &Report) {
+        self.failed |= old.failed;
+        for line in old.text.lines().filter(|l| l.contains(": failed: ")) {
+            let _ = writeln!(self.text, "{} (the old name), {line}", former::NAME);
+        }
+    }
+
     /// An agent's line with the removal of its plugin's folder, which goes
     /// even when the agent itself is gone from this machine.
     fn with_folder(
@@ -108,18 +119,11 @@ pub fn install(exe: &Path) -> Report {
     }
     if let Some(codex) = program("codex") {
         found = true;
-        let _ = run(&codex, &["mcp", "remove", NAME]);
-        let added = run(&codex, &["mcp", "add", NAME, "--", &server, "mcp"]);
-        report.line("Codex", added.map(|()| "MCP server added".into()));
+        report.line("Codex", install_codex(&codex, &server));
     }
     if let Some(gemini) = program("gemini") {
         found = true;
-        let _ = run(&gemini, &["mcp", "remove", "--scope", "user", NAME]);
-        let added = run(
-            &gemini,
-            &["mcp", "add", "--scope", "user", NAME, &server, "mcp"],
-        );
-        report.line("Gemini CLI", added.map(|()| "MCP server added".into()));
+        report.line("Gemini CLI", install_gemini(&gemini, &server));
     }
     if let Some(agy) = program("agy") {
         found = true;
@@ -127,15 +131,14 @@ pub fn install(exe: &Path) -> Report {
     }
     if let Some(file) = cursor() {
         found = true;
-        let entry = json!({ "command": server, "args": ["mcp"] });
-        let done = edit_cursor(&file, Some(entry))
-            .map(|()| format!("MCP server added to {}", file.display()));
-        report.line("Cursor", done);
+        report.line("Cursor", install_cursor(&file, &server));
     }
     if !found {
         report.failed = true;
         report.text = format!("{NO_AGENT}\n");
     }
+    // A connection by the old name would give the agent the graph twice.
+    report.old_name(&disconnect(former::NAME));
     report
 }
 
@@ -160,13 +163,77 @@ pub fn refresh(exe: &Path) -> Report {
     report
 }
 
+/// Connects the agents that loomgraph, as Symweave was called, was connected
+/// to, and takes the old connection back. An agent that only the old name's
+/// marketplace gave the plugin keeps it: its hooks run `loomgraph`, which
+/// hands over.
+#[must_use]
+pub fn from_loomgraph(exe: &Path) -> Report {
+    let mut report = Report::default();
+    let server = exe.to_string_lossy();
+    let kept = |agent| data_of(former::NAME).is_some_and(|data| data.join(agent).is_dir());
+    if kept(CLAUDE)
+        && let Some(claude) = program("claude")
+    {
+        // The new one first: if it fails, the old one is still there.
+        let done = install_claude(&claude).and_then(|done| {
+            uninstall_claude(&claude, former::NAME)?;
+            remove_plugin(former::NAME, CLAUDE)?;
+            Ok(done + &hooks_find(exe))
+        });
+        report.line("Claude Code", done);
+    }
+    if kept(ANTIGRAVITY)
+        && let Some(agy) = program("agy")
+    {
+        let done = install_agy(&agy, &server).and_then(|done| {
+            uninstall_agy(&agy, former::NAME)?;
+            remove_plugin(former::NAME, ANTIGRAVITY)?;
+            Ok(done)
+        });
+        report.line("Antigravity", done);
+    }
+    if let Some(codex) = program("codex") {
+        match uninstall_codex(&codex, former::NAME) {
+            Ok(true) => report.line("Codex", install_codex(&codex, &server)),
+            Ok(false) => {}
+            Err(why) => report.line("Codex", Err(why)),
+        }
+    }
+    if let Some(gemini) = program("gemini") {
+        match uninstall_gemini(&gemini, former::NAME) {
+            Ok(true) => report.line("Gemini CLI", install_gemini(&gemini, &server)),
+            Ok(false) => {}
+            Err(why) => report.line("Gemini CLI", Err(why)),
+        }
+    }
+    if let Some(file) = cursor().filter(|f| has_server(f, former::NAME)) {
+        let done = install_cursor(&file, &server).and_then(|done| {
+            edit_cursor(&file, former::NAME, None)?;
+            Ok(done)
+        });
+        report.line("Cursor", done);
+    }
+    if let Some(data) = data_of(former::NAME) {
+        let _ = std::fs::remove_dir(data);
+    }
+    report
+}
+
 /// Disconnects every agent found; what was never connected is left as is.
 #[must_use]
 pub fn uninstall() -> Report {
+    let mut report = disconnect(NAME);
+    report.old_name(&disconnect(former::NAME));
+    report
+}
+
+/// Takes back every connection that goes by `name`.
+fn disconnect(name: &str) -> Report {
     let mut report = Report::default();
     let found = AGENTS.iter().any(|agent| program(agent).is_some()) || cursor().is_some();
-    let claude = program("claude").map(|claude| uninstall_claude(&claude));
-    report.with_folder("Claude Code", claude, remove_plugin(CLAUDE));
+    let claude = program("claude").map(|claude| uninstall_claude(&claude, name));
+    report.with_folder("Claude Code", claude, remove_plugin(name, CLAUDE));
     // Codex and Gemini CLI exit with 0 when the server isn't there,
     // Antigravity with 1; each says so in its own words.
     let server = |done: bool| {
@@ -177,33 +244,23 @@ pub fn uninstall() -> Report {
         }
     };
     if let Some(codex) = program("codex") {
-        let removed = removed(
-            &codex,
-            &["mcp", "remove", NAME],
-            says("No MCP server named"),
-        );
+        let removed = uninstall_codex(&codex, name);
         report.line("Codex", removed.map(|done| server(done).into()));
     }
     if let Some(gemini) = program("gemini") {
-        let args = ["mcp", "remove", "--scope", "user", NAME];
-        let removed = removed(&gemini, &args, says("not found"));
+        let removed = uninstall_gemini(&gemini, name);
         report.line("Gemini CLI", removed.map(|done| server(done).into()));
     }
-    let agy = program("agy").map(|agy| -> Result<String, String> {
-        let done = removed(&agy, &["mcp", "remove", NAME], says("not found"))?;
-        run(&agy, &["plugin", "uninstall", NAME])?;
-        if let Some(file) = agy_settings().filter(|f| f.is_file()) {
-            allow_agy(&file, false)?;
-        }
-        Ok(format!("{}, plugin removed", server(done)))
+    let agy = program("agy").map(|agy| {
+        uninstall_agy(&agy, name).map(|done| format!("{}, plugin removed", server(done)))
     });
-    report.with_folder("Antigravity", agy, remove_plugin(ANTIGRAVITY));
+    report.with_folder("Antigravity", agy, remove_plugin(name, ANTIGRAVITY));
     if let Some(file) = cursor().filter(|f| f.is_file()) {
-        let done = edit_cursor(&file, None).map(|()| "MCP server removed".into());
+        let done = edit_cursor(&file, name, None).map(|()| "MCP server removed".into());
         report.line("Cursor", done);
     }
-    if let Some(data) = data() {
-        // symweave's own folder goes too, unless something else is in it.
+    if let Some(data) = data_of(name) {
+        // The program's own folder goes too, unless something else is in it.
         let _ = std::fs::remove_dir(data);
     }
     if !found {
@@ -214,8 +271,8 @@ pub fn uninstall() -> Report {
 
 /// Takes the plugin and its marketplace out of Claude Code. Either may be
 /// gone already, which `--json` tells apart from a refusal.
-fn uninstall_claude(claude: &Path) -> Result<String, String> {
-    let plugin = format!("{NAME}@{NAME}");
+fn uninstall_claude(claude: &Path, name: &str) -> Result<String, String> {
+    let plugin = format!("{name}@{name}");
     let uninstalled = removed(
         claude,
         &["plugin", "uninstall", &plugin, "--scope", "user", "--json"],
@@ -223,7 +280,7 @@ fn uninstall_claude(claude: &Path) -> Result<String, String> {
     );
     let dropped = removed(
         claude,
-        &["plugin", "marketplace", "remove", NAME, "--json"],
+        &["plugin", "marketplace", "remove", name, "--json"],
         failure_code("not_configured"),
     );
     match (uninstalled, dropped) {
@@ -234,10 +291,53 @@ fn uninstall_claude(claude: &Path) -> Result<String, String> {
     }
 }
 
+/// Takes the server and the plugin out of Antigravity, and the leave to call
+/// its tools; whether the server was there.
+fn uninstall_agy(agy: &Path, name: &str) -> Result<bool, String> {
+    let done = removed(agy, &["mcp", "remove", name], says("not found"))?;
+    run(agy, &["plugin", "uninstall", name])?;
+    if let Some(file) = agy_settings().filter(|f| f.is_file()) {
+        allow_agy(&file, name, false)?;
+    }
+    Ok(done)
+}
+
+/// Whether the server was there to take out of Codex.
+fn uninstall_codex(codex: &Path, name: &str) -> Result<bool, String> {
+    removed(codex, &["mcp", "remove", name], says("No MCP server named"))
+}
+
+/// Whether the server was there to take out of Gemini CLI.
+fn uninstall_gemini(gemini: &Path, name: &str) -> Result<bool, String> {
+    let args = ["mcp", "remove", "--scope", "user", name];
+    removed(gemini, &args, says("not found"))
+}
+
+fn install_codex(codex: &Path, server: &str) -> Result<String, String> {
+    let _ = run(codex, &["mcp", "remove", NAME]);
+    run(codex, &["mcp", "add", NAME, "--", server, "mcp"])?;
+    Ok("MCP server added".into())
+}
+
+fn install_gemini(gemini: &Path, server: &str) -> Result<String, String> {
+    let _ = run(gemini, &["mcp", "remove", "--scope", "user", NAME]);
+    run(
+        gemini,
+        &["mcp", "add", "--scope", "user", NAME, server, "mcp"],
+    )?;
+    Ok("MCP server added".into())
+}
+
+fn install_cursor(file: &Path, server: &str) -> Result<String, String> {
+    let entry = json!({ "command": server, "args": ["mcp"] });
+    edit_cursor(file, NAME, Some(entry))?;
+    Ok(format!("MCP server added to {}", file.display()))
+}
+
 /// Removes the folder `install` keeps an agent's plugin in; one that isn't
 /// there is no failure.
-fn remove_plugin(agent: &str) -> Result<(), String> {
-    let Some(dir) = data().map(|data| data.join(agent)) else {
+fn remove_plugin(name: &str, agent: &str) -> Result<(), String> {
+    let Some(dir) = data_of(name).map(|data| data.join(agent)) else {
         return Ok(());
     };
     match std::fs::remove_dir_all(&dir) {
@@ -331,7 +431,7 @@ fn install_agy(agy: &Path, server: &str) -> Result<String, String> {
     run(agy, &["mcp", "add", NAME, server, "mcp"])?;
     run(agy, &["plugin", "install", &dir.to_string_lossy()])?;
     let settings = agy_settings().ok_or(NO_HOME)?;
-    allow_agy(&settings, true)?;
+    allow_agy(&settings, NAME, true)?;
     Ok(format!(
         "MCP server added, plugin installed from {}, its tools allowed in {}",
         dir.display(),
@@ -400,10 +500,15 @@ fn end_of_links(file: &Path) -> PathBuf {
 /// symweave's folder in the user's data folder, where the plugins are
 /// kept.
 fn data() -> Option<PathBuf> {
+    data_of(NAME)
+}
+
+/// The folder of the program called `name` in the user's data folder.
+fn data_of(name: &str) -> Option<PathBuf> {
     let data = env_path("XDG_DATA_HOME")
         .or_else(|| env_path("LOCALAPPDATA"))
         .or_else(|| env_path("HOME").map(|h| h.join(".local/share")))?;
-    Some(data.join(NAME))
+    Some(data.join(name))
 }
 
 /// Cursor's file of MCP servers, when Cursor has its folder here.
@@ -413,9 +518,17 @@ fn cursor() -> Option<PathBuf> {
     dir.is_dir().then(|| dir.join("mcp.json"))
 }
 
-/// Puts `entry` under `mcpServers.symweave` in Cursor's file, or takes it
-/// out with `None`.
-fn edit_cursor(file: &Path, entry: Option<Value>) -> Result<(), String> {
+/// Whether Cursor's file has a server called `name`.
+fn has_server(file: &Path, name: &str) -> bool {
+    std::fs::read_to_string(file)
+        .ok()
+        .and_then(|text| serde_json::from_str::<Value>(&text).ok())
+        .is_some_and(|config| config["mcpServers"].get(name).is_some())
+}
+
+/// Puts `entry` under `mcpServers.<name>` in Cursor's file, or takes it out
+/// with `None`.
+fn edit_cursor(file: &Path, name: &str, entry: Option<Value>) -> Result<(), String> {
     edit_json(file, |root| {
         let servers = root
             .entry("mcpServers")
@@ -423,8 +536,8 @@ fn edit_cursor(file: &Path, entry: Option<Value>) -> Result<(), String> {
             .as_object_mut()
             .ok_or_else(|| format!("`mcpServers` in {} is not an object", file.display()))?;
         match entry {
-            Some(entry) => servers.insert(NAME.into(), entry),
-            None => servers.remove(NAME),
+            Some(entry) => servers.insert(name.into(), entry),
+            None => servers.remove(name),
         };
         Ok(())
     })
@@ -439,7 +552,7 @@ fn agy_settings() -> Option<PathBuf> {
 
 /// Adds the rules that let Antigravity's agent call the graph's tools
 /// without asking, after the user's own, or with `false` takes them out.
-fn allow_agy(file: &Path, allow: bool) -> Result<(), String> {
+fn allow_agy(file: &Path, name: &str, allow: bool) -> Result<(), String> {
     edit_json(file, |root| {
         let rules = root
             .entry("permissions")
@@ -452,7 +565,7 @@ fn allow_agy(file: &Path, allow: bool) -> Result<(), String> {
             .ok_or_else(|| format!("`permissions.allow` in {} is not a list", file.display()))?;
         let ours: Vec<Value> = TOOLS
             .iter()
-            .map(|tool| Value::from(format!("mcp({NAME}/{tool})")))
+            .map(|tool| Value::from(format!("mcp({name}/{tool})")))
             .collect();
         rules.retain(|rule| !ours.contains(rule));
         if allow {

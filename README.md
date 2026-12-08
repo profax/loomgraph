@@ -55,7 +55,7 @@ Called by (1):
 
 ## Install
 
-1. Download the archive for your computer from the
+1. Download the `symweave` archive for your computer from the
    [latest release](https://github.com/profax/symweave/releases/latest):
 
    | System | Processor | Archive name ends with |

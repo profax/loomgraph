@@ -22,7 +22,10 @@ Outside the folder, the program writes only:
   plugins in your data folder and its entries in the agents' own settings;
 - when it updates itself: the program, through a folder beside it that is
   removed when the update ends, those plugins, and in your cache folder the
-  time of the last check and why it failed (`symweave/update`).
+  time of the last check and why it failed (`symweave/update`);
+- when it takes over from loomgraph, its name up to version 0.3: `symweave`
+  beside that program, and the removal of loomgraph's plugins and of its
+  entries in the agents' settings.
 
 A program taken from a release asks `https://github.com` for the latest
 release once a day, when an agent starts a session, and on `symweave

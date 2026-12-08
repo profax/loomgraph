@@ -22,8 +22,8 @@ const NAME: &str = env!("CARGO_PKG_NAME");
 /// sets it.
 const TARGET: Option<&str> = option_env!("SYMWEAVE_RELEASE_TARGET");
 
-/// Set to anything, this variable stops the daily check.
-pub const OFF: &str = "SYMWEAVE_NO_UPDATE";
+/// `SYMWEAVE_NO_UPDATE`, set to anything, stops the daily check.
+const OFF: &str = "NO_UPDATE";
 
 const EVERY: Duration = Duration::from_hours(24);
 
@@ -245,7 +245,7 @@ impl Updater {
 /// Starts the daily check in a process of its own, when one is due, so that
 /// nothing waits for it. Why it fails is kept for `symweave status`.
 pub fn start() {
-    if std::env::var_os(OFF).is_some_and(|v| !v.is_empty()) {
+    if crate::former::var(OFF).is_some() {
         return;
     }
     let Ok(updater) = Updater::own() else {
@@ -271,6 +271,13 @@ pub fn start() {
     std::os::windows::process::CommandExt::creation_flags(&mut command, 0x0800_0200);
     if let Err(e) = command.spawn() {
         let _ = updater.note(&format!("can't start {}: {e}", updater.exe.display()));
+    }
+}
+
+/// Keeps for `symweave status` why the move from loomgraph is not complete.
+pub fn not_moved(why: &str) {
+    if let Ok(updater) = Updater::own() {
+        let _ = updater.note(why);
     }
 }
 

@@ -106,29 +106,39 @@ jobs:
           program="target/$TARGET/release/symweave.exe"
           grep -qai 'kernel32\.dll' "$program" || { echo "no imports found in $program: the check is blind"; exit 1; }
           if grep -aoi 'vcruntime[0-9_]*\.dll' "$program"; then exit 1; fi
-      - name: Pack with its checksum
+      # Symweave was called loomgraph up to 0.3, and a program of that time
+      # updates itself only from an archive of that name: symweave/src/former.rs
+      - name: Pack with its checksum, and once more for loomgraph to update from
         run: |
-          name="symweave-${GITHUB_REF_NAME#v}-$TARGET"
-          mkdir "$name"
-          cp LICENSE NOTICE "$name/"
-          if [ "$RUNNER_OS" = Windows ]; then
-            cp "target/$TARGET/release/symweave.exe" "$name/"
-            7z a "$name.zip" "$name" > /dev/null
-            archive="$name.zip"
-          else
-            cp "target/$TARGET/release/symweave" "$name/"
-            tar -czf "$name.tar.gz" "$name"
-            archive="$name.tar.gz"
-          fi
-          if command -v sha256sum > /dev/null; then sha256sum "$archive" > "$archive.sha256"; else shasum -a 256 "$archive" > "$archive.sha256"; fi
-          echo "ARCHIVE=$archive" >> "$GITHUB_ENV"
+          version="${GITHUB_REF_NAME#v}"
+          exe=""
+          if [ "$RUNNER_OS" = Windows ]; then exe=".exe"; fi
+          mkdir dist
+          for program in symweave loomgraph; do
+            name="$program-$version-$TARGET"
+            mkdir "$name"
+            cp LICENSE NOTICE "$name/"
+            cp "target/$TARGET/release/symweave$exe" "$name/$program$exe"
+            got=$("$name/$program$exe" --version)
+            test "$got" = "$program $version" || { echo "$program in its archive says '$got'"; exit 1; }
+            if [ "$RUNNER_OS" = Windows ]; then
+              archive="$name.zip"
+              7z a "dist/$archive" "$name" > /dev/null
+            else
+              archive="$name.tar.gz"
+              tar -czf "dist/$archive" "$name"
+            fi
+            cd dist
+            if command -v sha256sum > /dev/null; then sha256sum "$archive" > "$archive.sha256"; else shasum -a 256 "$archive" > "$archive.sha256"; fi
+            cd ..
+          done
       # The checksum lies next to the archive and proves only that the two
       # match; the attestation ties the archive to this workflow and commit
       # nosemgrep: github-actions-mutable-action-tag
       - uses: actions/attest-build-provenance@v4
         with:
-          subject-path: ${{ env.ARCHIVE }}
-      - run: gh release upload "$GITHUB_REF_NAME" "$ARCHIVE" "$ARCHIVE.sha256"
+          subject-path: dist/*${{ runner.os == 'Windows' && '.zip' || '.tar.gz' }}
+      - run: gh release upload "$GITHUB_REF_NAME" dist/*
         env:
           GH_TOKEN: ${{ github.token }}
 

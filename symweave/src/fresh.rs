@@ -50,7 +50,12 @@ pub fn project(start: &Path) -> Result<PathBuf, String> {
     let home = home();
     let found = start
         .ancestors()
-        .find(|dir| dir.join(OUT_DIR).join(GRAPH).is_file() || dir.join(".git").exists())
+        .find(|dir| {
+            [OUT_DIR, crate::former::OUT_DIR]
+                .iter()
+                .any(|out| dir.join(out).join(GRAPH).is_file())
+                || dir.join(".git").exists()
+        })
         .ok_or_else(|| {
             format!(
                 "{} is not in a git repository and has no {OUT_DIR}/{GRAPH} above it: \
@@ -294,6 +299,7 @@ pub(crate) fn folder(root: &Path) -> Result<PathBuf, String> {
     }
     let out = root.join(OUT_DIR);
     not_a_link(&out)?;
+    crate::former::take_over(root, &out);
     std::fs::create_dir_all(&out).map_err(|e| format!("can't create {}: {e}", out.display()))?;
     let ignore = out.join(".gitignore");
     // Anything at the name, a link included, is left as it is.

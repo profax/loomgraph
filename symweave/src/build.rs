@@ -67,7 +67,10 @@ pub fn walk(root: &Path) -> Result<Walk, String> {
             let name = e.file_name().to_string_lossy();
             !(e.depth() > 0
                 && e.file_type().is_some_and(|t| t.is_dir())
-                && matches!(name.as_ref(), ".git" | OUT_DIR | "graphify-out"))
+                && matches!(
+                    name.as_ref(),
+                    ".git" | OUT_DIR | crate::former::OUT_DIR | "graphify-out"
+                ))
         })
         .build();
     for entry in walk {

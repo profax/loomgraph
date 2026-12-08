@@ -5,7 +5,13 @@ Notable changes, newest first.
 ## 0.4.0 (unreleased)
 
 - loomgraph is now Symweave, and the command is `symweave`: another code graph
-  for agents already had the old name.
+  for agents already had the old name. Version 0.2 or 0.3 updates itself to
+  `symweave`, which it puts in the same folder, and connects the same agents to
+  it; `loomgraph` stays and runs `symweave`. A project's `loomgraph-out` becomes
+  `symweave-out`, with a model's answers in it. `LOOMGRAPH_NO_UPDATE` and
+  `LOOMGRAPH_CLAUDE` still work beside `SYMWEAVE_NO_UPDATE` and
+  `SYMWEAVE_CLAUDE`. If you got the Claude Code plugin from GitHub, run
+  `symweave install` once.
 - Go: a constant or variable read by its bare name is linked, anywhere in its
   package, unless a local of that name hides it. A `var ( … )` block and every
   name of `const a, b = 1, 2` have nodes.
