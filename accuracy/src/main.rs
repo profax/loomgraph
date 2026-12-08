@@ -353,6 +353,23 @@ fn prepare(project: &Project, work: &Path, reindex: bool) -> Result<(PathBuf, Pa
     Ok((dir, out))
 }
 
+/// The calls of the project in `dir` against its index at `out`, and its
+/// reads of constants when that is a SCIP index.
+fn measure(dir: &Path, out: &Path, graph: &Graph) -> Result<(Score, Option<Score>), String> {
+    if out.is_dir() {
+        // The compiler names files by their real path.
+        let root = std::fs::canonicalize(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+        let files = accuracy::indexstore::read(out, &root)?;
+        return Ok((accuracy::indexstore::compare(&files, &root, graph), None));
+    }
+    let bytes = std::fs::read(out).map_err(|e| format!("{}: {e}", out.display()))?;
+    let index = read_index(&bytes)?;
+    Ok((
+        compare(&index, graph, "", dir),
+        Some(compare_reads(&index, graph, "", dir)),
+    ))
+}
+
 fn run(args: &[String]) -> Result<ExitCode, String> {
     let mut args = args.to_vec();
     let sample = sample_size(&mut args, 0)?;
@@ -383,26 +400,16 @@ fn run(args: &[String]) -> Result<ExitCode, String> {
         }
         let (dir, out) = prepare(project, &work, reindex)?;
         let graph = graph_of(&dir)?;
-        let (score, reads) = if out.is_dir() {
-            // The compiler names files by their real path.
-            let root =
-                std::fs::canonicalize(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-            let score = accuracy::indexstore::compare(
-                &accuracy::indexstore::read(&out, &root)?,
-                &root,
-                &graph,
-            );
-            (score, None)
-        } else {
-            let bytes = std::fs::read(&out).map_err(|e| format!("{}: {e}", out.display()))?;
-            let index = read_index(&bytes)?;
-            (
-                compare(&index, &graph, "", &dir),
-                Some(compare_reads(&index, &graph, "", &dir)),
-            )
-        };
+        let (score, reads) = measure(&dir, &out, &graph)?;
         println!("== {} ({})", project.name, project.language);
         report(&score, &graph, sample);
+        let (right, found) = score.callers_within(loomgraph::lookup::IMPACT_DEPTH);
+        println!(
+            "callers up to {} calls away: precision {}, recall {}",
+            loomgraph::lookup::IMPACT_DEPTH,
+            percent(right),
+            percent(found)
+        );
         let mut floors = vec![
             ("precision", score.precision(), Some(project.precision)),
             ("recall", score.recall(), Some(project.recall)),

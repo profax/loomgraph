@@ -122,6 +122,7 @@ fn the_tools_are_listed_with_their_arguments() {
             "query",
             "explain",
             "path",
+            "impact",
             "sections_to_link",
             "link_sections"
         ]
@@ -151,6 +152,7 @@ fn the_tools_answer_as_the_commands_do_and_build_the_graph_first() {
             call(3, "path", json!({ "from": "save", "to": "check" })),
             call(4, "explain", json!({ "name": "twin" })),
             call(5, "explain", json!({ "name": "nowhere" })),
+            call(6, "impact", json!({ "name": "check" })),
         ],
     );
     let text = |i: usize| replies[i]["result"]["content"][0]["text"].as_str().unwrap();
@@ -165,6 +167,11 @@ fn the_tools_answer_as_the_commands_do_and_build_the_graph_first() {
         error(4) && text(4).contains("no node is named `nowhere`"),
         "{}",
         text(4)
+    );
+    assert!(
+        !error(5) && text(5).contains("save (function, L1) calls check"),
+        "{}",
+        text(5)
     );
 }
 

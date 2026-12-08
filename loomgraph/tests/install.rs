@@ -232,7 +232,7 @@ fn antigravity_gets_a_plugin_of_its_own_form_whose_hook_it_can_read() {
     // be on PATH.
     let skill = fs::read_to_string(plugin.join("skills/loomgraph/SKILL.md")).unwrap();
     assert!(skill.starts_with("---\nname: loomgraph\n"), "{skill}");
-    for tool in ["`query`", "`explain`", "`path`"] {
+    for tool in ["`query`", "`explain`", "`path`", "`impact`"] {
         assert!(skill.contains(tool), "{tool} missing:\n{skill}");
     }
     assert!(!skill.contains("Bash("), "{skill}");
@@ -279,8 +279,8 @@ fn antigravity_gets_a_plugin_of_its_own_form_whose_hook_it_can_read() {
 }
 
 /// Without a person to ask, as in `agy -p`, Antigravity refuses a call to
-/// an MCP server that no rule allows; `install` allows the graph's three
-/// tools, and only them, as the skill does for Claude Code.
+/// an MCP server that no rule allows; `install` allows the tools
+/// that read the graph, and only them, as the skill does for Claude Code.
 #[test]
 fn antigravity_may_call_the_graph_without_asking_and_keeps_the_rest_of_its_settings() {
     let machine = Machine::new(&["agy"]);
@@ -295,6 +295,7 @@ fn antigravity_may_call_the_graph_without_asking_and_keeps_the_rest_of_its_setti
         "mcp(loomgraph/query)",
         "mcp(loomgraph/explain)",
         "mcp(loomgraph/path)",
+        "mcp(loomgraph/impact)",
     ];
 
     for _ in 0..2 {

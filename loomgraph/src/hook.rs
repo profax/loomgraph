@@ -22,7 +22,7 @@ const KEEP_MARKS: Duration = Duration::from_hours(7 * 24);
 const START: &str = "This project has a code graph, loomgraph. `loomgraph explain <name>` shows \
 where a function, type or file is defined, what it calls and what calls it; `loomgraph query \
 \"<question>\"` finds the code a question is about; `loomgraph path <a> <b>` shows how two parts \
-connect. Each answers in one call what takes several searches and reads, so a question about the \
+connect; `loomgraph impact <name>` shows what a change to it would touch, tests included. Each answers in one call what takes several searches and reads, so a question about the \
 code starts there, and files are read after it for the lines to change. A subagent sent to search \
 the code is told the same.";
 
@@ -31,8 +31,8 @@ the code is told the same.";
 /// on `PATH`.
 const AGY_START: &str = "This project has a code graph, loomgraph, and its MCP server. The \
 tool `explain` shows where a function, type or file is defined, what it calls and what calls it; \
-`query` finds the code a question is about; `path` shows how two parts connect. Each answers in \
-one call what takes several searches and reads, so a question about the code starts there, and \
+`query` finds the code a question is about; `path` shows how two parts connect; \
+`impact` shows what a change would touch, tests included. Each answers in one call what takes several searches and reads, so a question about the code starts there, and \
 files are read after it for the lines to change.";
 
 const NUDGE: &str = "This project has a code graph: ask it before searching or reading its \

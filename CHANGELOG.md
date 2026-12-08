@@ -2,6 +2,13 @@
 
 Notable changes, newest first.
 
+## 0.3.0 (unreleased)
+
+- `loomgraph impact <node>`, also an MCP tool: what a change to a function,
+  type, constant or file would touch. The code that uses it, step by step
+  with the line of each use, the tests that reach it and the documents that
+  name it.
+
 ## 0.2.0 (2026-12-08)
 
 - loomgraph updates itself: once a day, when an agent starts a session, and

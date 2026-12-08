@@ -1,4 +1,4 @@
-//! The answers of `query`, `explain` and `path`, worded the same on the
+//! The answers of `query`, `explain`, `path` and `impact`, worded the same on the
 //! command line and through the MCP server.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
@@ -8,7 +8,7 @@ use std::path::Path;
 use serde::Serialize;
 
 use crate::graph::{Edge, Graph, Node, Via};
-use crate::lookup::{self, Found, Link, Route, Step, find, path};
+use crate::lookup::{self, Found, Impact, Link, Reached, Route, Step, find, path};
 use crate::passages::{self, Passage};
 use crate::query::{Answer, Options, query};
 
@@ -140,6 +140,27 @@ pub fn route(
     Ok(Reply {
         text,
         found: found.is_some(),
+    })
+}
+
+/// `impact`: what a change to the node `name` points at would touch, the
+/// code up to `depth` steps away named and the rest counted.
+///
+/// # Errors
+/// `name` fits several nodes or none.
+pub fn impact(
+    graph: &Graph,
+    name: &str,
+    options: Options,
+    shown: &str,
+    json: bool,
+) -> Result<String, Failure> {
+    let at = one(graph, name)?;
+    let impact = lookup::impact(graph, at);
+    Ok(if json {
+        render_impact_json(graph, at, &impact)
+    } else {
+        render_impact(graph, at, &impact, shown, options)
     })
 }
 
@@ -322,10 +343,10 @@ fn link_line(graph: &Graph, link: &Link) -> String {
 }
 
 /// `... 40 more in 3 files: a.rs (30), b.rs (8), c.rs (2)`
-fn cut_line(graph: &Graph, cut: &[Link]) -> String {
+fn cut_line(graph: &Graph, cut: &[Line]) -> String {
     let mut per_file: HashMap<&str, usize> = HashMap::new();
-    for link in cut {
-        let node = &graph.nodes[link.other];
+    for line in cut {
+        let node = &graph.nodes[line.node];
         let file = if node.file.is_empty() {
             &node.id
         } else {
@@ -342,9 +363,13 @@ fn cut_line(graph: &Graph, cut: &[Link]) -> String {
         .collect();
     let rest = files.len().saturating_sub(5);
     format!(
-        "  ... {} more in {} files: {}{}\n",
+        "  ... {} more in {}: {}{}\n",
         cut.len(),
-        files.len(),
+        if files.len() == 1 {
+            "1 file".to_owned()
+        } else {
+            format!("{} files", files.len())
+        },
         named.join(", "),
         if rest > 0 {
             format!(", and {rest} more files")
@@ -354,10 +379,39 @@ fn cut_line(graph: &Graph, cut: &[Link]) -> String {
     )
 }
 
+/// A line of an answer and the node it is about.
+struct Line {
+    text: String,
+    node: usize,
+}
+
+/// Adds the groups to `out`, which grows to about `budget` tokens. Each
+/// group gets a fair share of what is left, so a node called from hundreds
+/// of places still shows what it calls; what a group can't show is counted
+/// by file.
+fn push_groups(graph: &Graph, out: &mut String, budget: usize, groups: &[(String, Vec<Line>)]) {
+    let mut left = budget.saturating_mul(3).saturating_sub(out.len());
+    for (n, (title, lines)) in groups.iter().enumerate() {
+        let share = left / (groups.len() - n);
+        let mut text = format!("\n{title} ({}):\n", lines.len());
+        let mut shown = 0;
+        for line in lines {
+            if shown >= 3 && text.len() + line.text.len() > share {
+                break;
+            }
+            text.push_str(&line.text);
+            shown += 1;
+        }
+        if shown < lines.len() {
+            text.push_str(&cut_line(graph, &lines[shown..]));
+        }
+        left = left.saturating_sub(text.len());
+        out.push_str(&text);
+    }
+}
+
 /// The node and its edges as text for an agent, cut to about `budget`
-/// tokens. Each group gets a fair share of what is left, so a node called
-/// from hundreds of places still shows what it calls; what a group can't
-/// show is counted by file.
+/// tokens.
 #[must_use]
 fn render_explain(graph: &Graph, at: usize, graph_name: &str, budget: usize) -> String {
     let groups = lookup::explain(graph, at);
@@ -382,26 +436,166 @@ fn render_explain(graph: &Graph, at: usize, graph_name: &str, budget: usize) -> 
     {
         out.push_str(VIA_LEGEND);
     }
-    let mut left = budget.saturating_mul(3).saturating_sub(out.len());
-    for (n, (title, links)) in groups.iter().enumerate() {
-        let share = left / (groups.len() - n);
-        let mut text = format!("\n{title} ({}):\n", links.len());
-        let mut shown = 0;
-        for link in links {
-            let line = link_line(graph, link);
-            if shown >= 3 && text.len() + line.len() > share {
-                break;
-            }
-            text.push_str(&line);
-            shown += 1;
+    let groups: Vec<(String, Vec<Line>)> = groups
+        .into_iter()
+        .map(|(title, links)| {
+            let lines = links
+                .iter()
+                .map(|link| Line {
+                    text: link_line(graph, link),
+                    node: link.other,
+                })
+                .collect();
+            (title, lines)
+        })
+        .collect();
+    push_groups(graph, &mut out, budget, &groups);
+    out
+}
+
+/// What the graph can't see of a change, said in every answer that lists
+/// code: an agent must not take the list for all there is.
+const IMPACT_LIMITS: &str = "A use the graph couldn't resolve is not here, nor is a type that code only names: before a change that breaks callers, search for the name too.\n";
+
+/// `1 step`, `2 steps`.
+fn steps(n: usize) -> String {
+    if n == 1 {
+        "1 step".to_owned()
+    } else {
+        format!("{n} steps")
+    }
+}
+
+/// `  <-- id (kind, L12) calls Store::save at src/lib.rs:9 (via type)`
+fn reached_line(graph: &Graph, r: &Reached) -> String {
+    let mut text = format!(
+        "  <-- {} {} {}",
+        describe(&graph.nodes[r.node]),
+        r.edge.relation,
+        graph.nodes[r.uses].label
+    );
+    if r.edge.line > 0 {
+        let _ = write!(text, " at {}:{}", r.edge.file, r.edge.line);
+    }
+    text.push_str(&via(r.edge));
+    text
+}
+
+/// What a change would touch as text for an agent, cut to about the budget:
+/// the code by its distance, then the tests, nearest first, then the
+/// documents.
+#[must_use]
+fn render_impact(
+    graph: &Graph,
+    at: usize,
+    impact: &Impact,
+    graph_name: &str,
+    options: Options,
+) -> String {
+    let mut out = header(graph, graph_name) + "\n";
+    let _ = writeln!(out, "NODE {}", describe(&graph.nodes[at]));
+    let (tests, code): (Vec<&Reached>, Vec<&Reached>) = impact.reached.iter().partition(|r| r.test);
+    let _ = writeln!(
+        out,
+        "A change here may touch: code {}, tests {}, documents {}.",
+        code.len(),
+        tests.len(),
+        impact.documents.len()
+    );
+    out.push_str(IMPACT_LIMITS);
+    if impact.reached.iter().any(|r| r.edge.via.is_some()) {
+        out.push_str(VIA_LEGEND);
+    }
+    let mut groups: Vec<(String, Vec<Line>)> = vec![];
+    let mut further = vec![];
+    for r in code {
+        if r.steps > options.depth {
+            further.push(Line {
+                text: String::new(),
+                node: r.node,
+            });
+            continue;
         }
-        if shown < links.len() {
-            text.push_str(&cut_line(graph, &links[shown..]));
+        let title = format!("{} away", steps(r.steps));
+        let line = Line {
+            text: reached_line(graph, r) + "\n",
+            node: r.node,
+        };
+        match groups.last_mut() {
+            Some((last, lines)) if *last == title => lines.push(line),
+            _ => groups.push((title, vec![line])),
         }
-        left = left.saturating_sub(text.len());
-        out.push_str(&text);
+    }
+    if !tests.is_empty() {
+        let lines = tests
+            .iter()
+            .map(|r| Line {
+                text: format!("{}, {} away\n", reached_line(graph, r), steps(r.steps)),
+                node: r.node,
+            })
+            .collect();
+        groups.push(("Tests that reach it".to_owned(), lines));
+    }
+    if !impact.documents.is_empty() {
+        let lines = impact
+            .documents
+            .iter()
+            .map(|link| Line {
+                text: link_line(graph, link),
+                node: link.other,
+            })
+            .collect();
+        groups.push(("Documents that name it".to_owned(), lines));
+    }
+    push_groups(graph, &mut out, options.budget, &groups);
+    if !further.is_empty() {
+        let _ = write!(
+            out,
+            "\nCode further than {}; a larger depth names it:\n{}",
+            steps(options.depth),
+            cut_line(graph, &further)
+        );
     }
     out
+}
+
+/// Everything a change would touch as JSON, with no depth and no budget.
+#[must_use]
+fn render_impact_json(graph: &Graph, at: usize, impact: &Impact) -> String {
+    #[derive(Serialize)]
+    struct Json<'g> {
+        node: &'g Node,
+        reached: Vec<JsonReached<'g>>,
+        documents: Vec<JsonLink<'g>>,
+    }
+    #[derive(Serialize)]
+    struct JsonReached<'g> {
+        steps: usize,
+        test: bool,
+        /// The id of the node it uses.
+        uses: &'g str,
+        #[serde(flatten)]
+        link: JsonLink<'g>,
+    }
+    let json = Json {
+        node: &graph.nodes[at],
+        reached: impact
+            .reached
+            .iter()
+            .map(|r| JsonReached {
+                steps: r.steps,
+                test: r.test,
+                uses: &graph.nodes[r.uses].id,
+                link: json_link(graph, r.edge, r.node, false),
+            })
+            .collect(),
+        documents: impact
+            .documents
+            .iter()
+            .map(|l| json_link(graph, l.edge, l.other, l.out))
+            .collect(),
+    };
+    serde_json::to_string_pretty(&json).unwrap_or_default() + "\n"
 }
 
 #[derive(Serialize)]

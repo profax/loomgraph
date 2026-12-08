@@ -8,6 +8,7 @@ use loomgraph::about;
 use loomgraph::answer;
 use loomgraph::fresh;
 use loomgraph::graph::Graph;
+use loomgraph::lookup::IMPACT_DEPTH;
 use loomgraph::query::Options;
 use loomgraph::update;
 
@@ -95,6 +96,26 @@ enum Command {
         #[arg(long)]
         json: bool,
     },
+    /// Show what a change to a node would touch: what uses it, what uses
+    /// that and so on, the tests among them and the documents that name it
+    Impact {
+        /// The node to change, named as for `explain`; a type or a file
+        /// stands for all it holds
+        name: String,
+        /// The graph to read [default: the graph of the project here, built
+        /// first when it is missing or older than the files]
+        #[arg(long)]
+        graph: Option<PathBuf>,
+        /// Name the code up to this many steps away and count the rest
+        #[arg(long, default_value_t = IMPACT_DEPTH)]
+        depth: usize,
+        /// About how many tokens the answer may take
+        #[arg(long, default_value_t = Options::default().budget)]
+        budget: usize,
+        /// Print all of it as JSON, with no depth and no budget
+        #[arg(long)]
+        json: bool,
+    },
     /// Ask a model which files and definitions each section of the
     /// documents is about, and add those links to the graph. Only sections
     /// with no answer yet, or whose answer names something that is gone, are
@@ -113,8 +134,8 @@ enum Command {
     /// Show what the graph holds, how many sections wait for a model's
     /// links and the first files the last build left unread
     Status,
-    /// Serve query, explain, path and the linking of documents as MCP tools
-    /// on stdin and stdout, for agents that take tools that way
+    /// Serve query, explain, path, impact and the linking of documents as
+    /// MCP tools on stdin and stdout, for agents that take tools that way
     Mcp,
     /// Connect loomgraph to the agents on this machine: the plugin for
     /// Claude Code, the MCP server and a plugin for Antigravity, the MCP
@@ -193,6 +214,13 @@ fn main() -> ExitCode {
             graph,
             json,
         } => run_path(&from, &to, graph, json),
+        Command::Impact {
+            name,
+            graph,
+            depth,
+            budget,
+            json,
+        } => run_impact(&name, graph, Options { depth, budget }, json),
         Command::LinkDocs {
             model,
             calls,
@@ -365,6 +393,17 @@ fn run_path(from: &str, to: &str, graph: Option<PathBuf>, json: bool) -> Result<
     } else {
         Err(Exit::Nothing(5))
     }
+}
+
+fn run_impact(
+    name: &str,
+    graph: Option<PathBuf>,
+    options: Options,
+    json: bool,
+) -> Result<(), Exit> {
+    let (graph, shown) = open(graph)?;
+    print!("{}", answer::impact(&graph, name, options, &shown, json)?);
+    Ok(())
 }
 
 /// The project here, the path of its graph and the graph, built first when

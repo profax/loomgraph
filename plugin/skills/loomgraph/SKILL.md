@@ -6,6 +6,7 @@ allowed-tools:
   - Bash(loomgraph query *)
   - Bash(loomgraph explain *)
   - Bash(loomgraph path *)
+  - Bash(loomgraph impact *)
 ---
 
 # Ask the code graph
@@ -19,6 +20,7 @@ is missing or older than the files, so there is nothing to set up.
 | `loomgraph query "<question>"` | A question in words: "what calls save", "how is the config loaded". The matching nodes with file and line, the edges around them, and the lines of the documents that answer best. |
 | `loomgraph explain <name>` | One node: where it is defined, what it calls, what calls it, what imports or links to it. |
 | `loomgraph path <a> <b>` | How one node leads to another: the chain of calls between them, else the shortest way through imports, files and links. |
+| `loomgraph impact <name>` | What a change to it would touch: what uses it, what uses that and so on, the tests that reach it and the documents that name it. Ask before changing what a function takes, returns or does. |
 
 - Spell names as the code does: `Store::save`, `save`, `tax.Rate`, or a
   file's path such as `src/store.rs`.

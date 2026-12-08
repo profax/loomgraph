@@ -10,7 +10,7 @@ reading files: what calls this, how these two parts connect, what this
 module is for. The same files always give the same graph, apart from the
 links a model adds when asked.
 
-> Early: `build`, `query`, `explain` and `path` work for Rust, Go,
+> Early: `build`, `query`, `explain`, `path` and `impact` work for Rust, Go,
 > TypeScript, JavaScript, Python, Dart, C, C++ and Objective-C, Java,
 > C#, PHP, Ruby, Kotlin, Swift, Scala, Groovy, Lua, Elixir, Zig, shell and PowerShell scripts, Astro components, SQL, Nix, Terraform, CSS and Markdown documents.
 
@@ -111,8 +111,9 @@ cargo install --locked --git https://github.com/profax/loomgraph loomgraph
 | `loomgraph query "<question>"` | The nodes and links that answer a question | Works |
 | `loomgraph explain <node>` | A node, where it is defined and every edge it has | Works |
 | `loomgraph path <a> <b>` | The shortest chain of edges from one node to another | Works |
+| `loomgraph impact <node>` | What a change to a node would touch: the code that uses it, the tests that reach it, the documents that name it | Works |
 | `loomgraph view` | The graph as a page to browse, in `loomgraph-out/graph.html` | Works |
-| `loomgraph mcp` | `query`, `explain`, `path` and linking the documents as MCP tools, for agents | Works |
+| `loomgraph mcp` | `query`, `explain`, `path`, `impact` and linking the documents as MCP tools, for agents | Works |
 | `loomgraph link-docs` | Asks a model what each section of the documents is about, and adds those links | Works |
 | `loomgraph status` | What the graph holds, how many sections wait for a model's links and which files were not read | Works |
 | `loomgraph update` | Updates loomgraph to the latest release now | Works |
@@ -165,7 +166,7 @@ to three sections of the documents whose text holds at least half of the
 question's words, each with the line that answers best. The text is read
 from the files, so a graph given with `--graph` has none.
 
-`explain` and `path` take a node by its id, by its name as in the code
+`explain`, `path` and `impact` take a node by its id, by its name as in the code
 (`Store::save`, `save`), qualified by its file or folder as code names it
 from elsewhere (`flags::parse`, `tax.Rate`), or by a file's path. A name
 that fits several nodes lists them and exits with status 3, as `path` does
@@ -180,7 +181,7 @@ or inheritance between definitions says what it rests on, `via`: the
 `type` of the value, a written qualifier (`path`), an `import`, or only
 the one definition by that name in the same `file`, an `imported-file`,
 the `folder` or the whole `tree`, which is where the graph errs most.
-`query` and `path` show it too, and `graph.json` keeps it. `path` looks first
+`query`, `path` and `impact` show it too, and `graph.json` keeps it. `path` looks first
 for a chain of calls, reads, inheritance and runs, however long: that one
 file holds two functions says less than the calls between them. Without
 such a chain it follows every
@@ -189,6 +190,17 @@ definition up to the file that holds it; when no such path exists, it says
 so and gives the shortest path in any direction that does not pass through
 a hub, a node with more links than 99% of the graph and at least 50. It
 never passes through a library from outside the tree.
+
+`impact` answers what to look at before a change. It follows calls, reads,
+inheritance and runs back from the node: what uses it, what uses that, and so
+on, each with the line of the use. The code up to three steps away
+(`--depth`) is named and the rest counted by file; the tests that reach the
+node come apart, nearest first, and so do the sections of the documents that
+name it. A type or a file stands for all it holds, and a file that imports it
+is named when nothing inside that file is. `--json` gives all of it. A use
+the graph didn't resolve is not in the answer, nor is a type that code only
+names, as in a signature, and the answer says so: before a change that breaks
+callers, search for the name too.
 
 `view` writes the graph next to `graph.json` as one HTML file that opens
 offline, with no server and nothing loaded from the network. Nodes are
@@ -201,7 +213,7 @@ theme, or keeps the one you pick.
 The graph is built the same way on every run: the same files, with the same
 answers kept from a model, give the same bytes in `graph.json`.
 
-`query`, `explain`, `path` and `view` don't need `build` first. They use the
+`query`, `explain`, `path`, `impact` and `view` don't need `build` first. They use the
 graph of the nearest folder, the current one or one above it, that has a
 graph or a `.git`, and build it when it is missing, when a file was added
 or removed since, when a file it reads was saved since, or when loomgraph
@@ -217,7 +229,7 @@ about 0.5 s. `loomgraph-out/` carries
 its own `.gitignore`, so git leaves it alone. `--graph <file>` reads a graph
 as it is.
 
-`mcp` serves `query`, `explain` and `path` as tools of a Model Context
+`mcp` serves `query`, `explain`, `path` and `impact` as tools of a Model Context
 Protocol server on stdin and stdout. A call reads the graph of the folder the
 agent runs in, or of the `project` it names inside that folder, and builds
 it first as the commands do. The server speaks the 2026-07-28 protocol and the handshake of
@@ -225,7 +237,7 @@ the versions before it. Two more tools let an agent without Claude Code do
 what `link-docs` does in its own session: `sections_to_link` gives the next
 sections that wait, with the list of the tree's files, and `link_sections`
 takes the agent's answer and checks it the same way. For Antigravity,
-`install` allows only the first three without asking.
+`install` allows only the first four without asking.
 
 `link-docs` asks through Claude Code's own program, `claude`, signed in as
 you are: with your Claude subscription, or with your API key when
@@ -252,8 +264,8 @@ instead of counting the sections. `LOOMGRAPH_CLAUDE` names the program when it i
 how many sections a model linked, found about nothing in the tree, or
 still has to answer, and the first few files the last build left unread:
 over 1 MiB, not UTF-8, with a path that is not UTF-8, or in a folder that
-can't be opened. `build` names them all; `query`, `explain`, `path` and
-`view`, when they build the graph, say how many on stderr, the MCP server in its answer to the call
+can't be opened. `build` names them all; `query`, `explain`, `path`, `impact`
+and `view`, when they build the graph, say how many on stderr, the MCP server in its answer to the call
 that built it, and the plugin's hooks when a session starts and at the
 first search.
 
@@ -279,7 +291,7 @@ place; without `install`, it comes from this repository:
 ```
 
 Its skill tells Claude when the graph answers better than a search and lets
-it run `query`, `explain` and `path` without asking. When a session starts in
+it run `query`, `explain`, `path` and `impact` without asking. When a session starts in
 a project, one hook tells Claude about the graph and another brings the graph
 up to date in the background. The first time in a session that Claude or a
 subagent searches the code or opens a source file, a third hook reminds it of
@@ -289,7 +301,7 @@ the session starts, it asks the graph first.
 **Antigravity** gets the server with `agy mcp add` and, with `agy plugin
 install`, a plugin in its own form that `install` writes next to Claude's:
 a skill that names the server's tools and a hook that tells the agent
-about the graph when a session starts. It also allows the graph's three tools in Antigravity's
+about the graph when a session starts. It also allows the graph's four tools in Antigravity's
 `settings.json`, as the skill does for Claude: with no one to ask, as in
 `agy -p`, Antigravity refuses a tool that no rule allows, and the agent goes
 on without the graph. Antigravity runs hooks one at a time and waits for each, so
@@ -326,20 +338,22 @@ and `accuracy/` compares the two on open projects pinned to a commit. Swift
 has no SCIP indexer: there the index is the store the compiler writes during
 a build, read through the toolchain's `libIndexStore`.
 
-| Project | Language | Precision | Recall |
-| --- | --- | --- | --- |
-| loomgraph | Rust | 99.6% | 95.4% |
-| [ripgrep](https://github.com/BurntSushi/ripgrep) | Rust | 99.8% | 84.9% |
-| [cobra](https://github.com/spf13/cobra) | Go | 99.9% | 99.5% |
-| [ky](https://github.com/sindresorhus/ky) | TypeScript | 100.0% | 100.0% |
-| [click](https://github.com/pallets/click) | Python | 98.1% | 94.0% |
-| [ws](https://github.com/websockets/ws) | JavaScript | 95.9% | 94.3% |
-| [postgresql-dart](https://github.com/isoos/postgresql-dart) | Dart | 91.1% | 93.4% |
-| [picnic](https://github.com/JakeWharton/picnic) | Kotlin | 100.0% | 98.2% |
-| [swift-argument-parser](https://github.com/apple/swift-argument-parser) | Swift | 99.0% | 96.6% |
+| Project | Language | Precision | Recall | Precision, 3 calls | Recall, 3 calls |
+| --- | --- | --- | --- | --- | --- |
+| loomgraph | Rust | 99.9% | 95.6% | 100.0% | 95.4% |
+| [ripgrep](https://github.com/BurntSushi/ripgrep) | Rust | 99.8% | 84.9% | 99.1% | 76.0% |
+| [cobra](https://github.com/spf13/cobra) | Go | 99.9% | 99.5% | 100.0% | 99.5% |
+| [ky](https://github.com/sindresorhus/ky) | TypeScript | 100.0% | 100.0% | 100.0% | 100.0% |
+| [click](https://github.com/pallets/click) | Python | 98.1% | 94.0% | 88.9% | 93.1% |
+| [ws](https://github.com/websockets/ws) | JavaScript | 95.9% | 94.3% | 96.0% | 86.5% |
+| [postgresql-dart](https://github.com/isoos/postgresql-dart) | Dart | 91.1% | 93.4% | 89.7% | 93.7% |
+| [picnic](https://github.com/JakeWharton/picnic) | Kotlin | 100.0% | 98.2% | 100.0% | 86.2% |
+| [swift-argument-parser](https://github.com/apple/swift-argument-parser) | Swift | 99.0% | 96.6% | 96.0% | 66.0% |
 
 Precision is the share of the graph's calls the compiler confirms, recall
-the share of the compiler's calls the graph finds. A call is a name
+the share of the compiler's calls the graph finds. The last two columns
+count the same for everyone who calls a function within three calls, as
+`impact` walks them: one missed call loses all the callers behind it. A call is a name
 followed by `(`: a function passed as a value is not counted, and neither
 is a call from outside any function the compiler names, such as one in an
 anonymous callback at the top of a file; `f { … }`, a closure passed to `f`,
@@ -376,7 +390,7 @@ write is not a read.
 
 | Project | Language | Precision | Recall |
 | --- | --- | --- | --- |
-| loomgraph | Rust | 100.0% | 89.8% |
+| loomgraph | Rust | 100.0% | 98.5% |
 | [ripgrep](https://github.com/BurntSushi/ripgrep) | Rust | 99.0% | 58.9% |
 | [ky](https://github.com/sindresorhus/ky) | TypeScript | 100.0% | 100.0% |
 | [click](https://github.com/pallets/click) | Python | 95.9% | 100.0% |

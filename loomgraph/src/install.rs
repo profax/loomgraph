@@ -50,8 +50,8 @@ const AGENTS: [&str; 4] = ["claude", "codex", "gemini", "agy"];
 const NO_AGENT: &str =
     "no agent found: looked for claude, codex, gemini and agy on PATH and for ~/.cursor";
 
-/// The tools of the MCP server.
-const TOOLS: [&str; 3] = ["query", "explain", "path"];
+/// The tools of the MCP server that only read the graph.
+const TOOLS: [&str; 4] = ["query", "explain", "path", "impact"];
 
 /// The plugin's description, as Antigravity shows it: the agent there is
 /// not Claude.

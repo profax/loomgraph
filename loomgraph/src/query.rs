@@ -137,7 +137,7 @@ fn fields(node: &Node) -> Fields<'_> {
     }
 }
 
-fn is_test(path: &str) -> bool {
+pub(crate) fn is_test(path: &str) -> bool {
     let p = path.to_lowercase();
     p.contains("/tests/")
         || p.starts_with("tests/")

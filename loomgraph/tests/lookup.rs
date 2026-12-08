@@ -1,4 +1,4 @@
-//! `explain` and `path` on the Rust sample, whose graph is in
+//! `explain`, `path` and `impact` on the Rust sample, whose graph is in
 //! `tests/samples/rust.graph`.
 
 mod common;
@@ -9,7 +9,7 @@ use std::process::{Command, Output};
 use common::Scratch;
 use loomgraph::build::build;
 use loomgraph::graph::Graph;
-use loomgraph::lookup::{Found, explain, find, path};
+use loomgraph::lookup::{Found, explain, find, impact, path};
 
 fn sample() -> Graph {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/samples/rust");
@@ -420,4 +420,166 @@ fn a_path_takes_the_chain_of_calls_before_a_shorter_way_through_files() {
             "--contains--> m.py::alone"
         ]
     );
+}
+
+/// What a change to `name` touches: `steps id`, a `test` marked, and the
+/// documents.
+fn touched(graph: &Graph, name: &str) -> (Vec<String>, Vec<String>) {
+    let Found::One(at) = find(graph, name) else {
+        panic!("{name} is one node");
+    };
+    let impact = impact(graph, at);
+    let reached = impact
+        .reached
+        .iter()
+        .map(|r| {
+            let test = if r.test { " test" } else { "" };
+            format!(
+                "{} {} {} {}{test}",
+                r.steps, graph.nodes[r.node].id, r.edge.relation, graph.nodes[r.uses].label
+            )
+        })
+        .collect();
+    let documents = impact
+        .documents
+        .iter()
+        .map(|l| graph.nodes[l.other].id.clone())
+        .collect();
+    (reached, documents)
+}
+
+#[test]
+fn a_change_touches_what_uses_it_step_by_step() {
+    let graph = sample();
+    assert_eq!(
+        touched(&graph, "Store::write").0,
+        [
+            "1 src/store.rs::Store::save calls Store::write",
+            "2 src/lib.rs::open calls Store::save",
+            "2 src/store.rs::tests::saves calls Store::save test",
+            "2 tests/smoke.rs::in_macros calls Store::save test",
+            "3 src/lib.rs::both calls open",
+            "3 tests/smoke.rs::opens calls open test",
+        ]
+    );
+}
+
+/// A trait's implementer depends on it, and a type is all its methods, the
+/// one in another file included; what they call in each other is the change
+/// itself.
+#[test]
+fn a_change_to_a_type_is_a_change_to_all_it_holds() {
+    let graph = sample();
+    assert_eq!(
+        touched(&graph, "Named").0,
+        ["1 src/store.rs::Store implements Named"]
+    );
+    let (reached, _) = touched(&graph, "Store");
+    assert!(
+        reached.contains(&"1 src/store.rs::describe calls Store::new".to_owned()),
+        "{reached:#?}"
+    );
+    assert!(
+        !reached.iter().any(|r| r.contains("rs::Store")),
+        "{reached:#?}"
+    );
+}
+
+/// A file that declares another as its module doesn't hold its code, and a
+/// file that imports the changed one is named only when nothing in it is.
+#[test]
+fn a_change_to_a_file_touches_the_files_that_import_it() {
+    let graph = sample();
+    let (reached, _) = touched(&graph, "src/lib.rs");
+    assert!(
+        reached.contains(&"1 tests/smoke.rs::opens references LIMIT test".to_owned()),
+        "{reached:#?}"
+    );
+    assert!(
+        !reached
+            .iter()
+            .any(|r| r.contains("imports") || r.contains("describe")),
+        "{reached:#?}"
+    );
+
+    let dir = Scratch::new();
+    dir.save(
+        "base.py",
+        "def ping():\n    pong()\n\n\ndef pong():\n    ping()\n",
+        0,
+    );
+    dir.save("plain.py", "import base\n", 0);
+    dir.save("far.py", "import plain\n", 0);
+    dir.save(
+        "docs/guide.md",
+        "# Guide\n\n## Pinging\n\nCall `base.ping()` first.\n",
+        0,
+    );
+    let (graph, _) = build(&dir.0).expect("the folder builds");
+    // Who imports an importer is not touched, and the two that call each
+    // other don't go round.
+    assert_eq!(
+        touched(&graph, "base.py"),
+        (
+            vec!["1 plain.py imports base.py".to_owned()],
+            vec!["docs/guide.md#pinging".to_owned()]
+        )
+    );
+    assert_eq!(
+        touched(&graph, "ping"),
+        (
+            vec!["1 base.py::pong calls ping".to_owned()],
+            vec!["docs/guide.md#pinging".to_owned()]
+        )
+    );
+}
+
+#[test]
+fn impact_names_the_near_code_and_counts_the_rest() {
+    let dir = Scratch::new();
+    dir.save(
+        "src/chain.rs",
+        "fn a() {}\nfn b() { a(); }\nfn c() { b(); }\nfn d() { c(); }\nfn e() { d(); }\n",
+        1,
+    );
+    dir.save("src/twin.rs", "fn twin() {}\n", 1);
+    dir.save("src/other.rs", "fn twin() {}\n", 1);
+    let out = run_in(&dir.0, &["impact", "a"]);
+    assert_eq!(out.status.code(), Some(0), "{out:?}");
+    let text = String::from_utf8(out.stdout).unwrap();
+    assert!(
+        text.contains("may touch: code 4, tests 0, documents 0."),
+        "{text}"
+    );
+    assert!(
+        text.contains(
+            "\n3 steps away (1):\n  <-- src/chain.rs::d (function, L4) calls c at src/chain.rs:4 (via file)\n"
+        ),
+        "{text}"
+    );
+    assert!(!text.contains("chain.rs::e"), "{text}");
+    assert!(
+        text.contains("1 more in 1 file: src/chain.rs (1)"),
+        "{text}"
+    );
+
+    let out = run_in(&dir.0, &["impact", "a", "--depth", "4"]);
+    let text = String::from_utf8(out.stdout).unwrap();
+    assert!(
+        text.contains("\n4 steps away (1):\n  <-- src/chain.rs::e"),
+        "{text}"
+    );
+    assert!(!text.contains("further"), "{text}");
+
+    // JSON is whole, whatever the depth.
+    let out = run_in(&dir.0, &["impact", "a", "--json", "--depth", "1"]);
+    let json: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    let reached = json["reached"].as_array().unwrap();
+    assert_eq!(reached.len(), 4, "{json}");
+    assert_eq!(reached[3]["steps"], 4, "{json}");
+    assert_eq!(reached[3]["uses"], "src/chain.rs::d", "{json}");
+    assert_eq!(reached[3]["node"]["id"], "src/chain.rs::e", "{json}");
+
+    assert_eq!(run_in(&dir.0, &["impact", "twin"]).status.code(), Some(3));
+    assert_eq!(run_in(&dir.0, &["impact", "zebra"]).status.code(), Some(4));
 }

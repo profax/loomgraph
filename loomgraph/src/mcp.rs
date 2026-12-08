@@ -1,4 +1,4 @@
-//! `loomgraph mcp`: `query`, `explain`, `path` and the linking of
+//! `loomgraph mcp`: `query`, `explain`, `path`, `impact` and the linking of
 //! documents as tools of a Model Context Protocol server on stdin and
 //! stdout, for agents that take tools that way. A message is one line of JSON-RPC. The server answers both the
 //! stateless protocol of 2026-07-28 and the handshake of the versions
@@ -15,6 +15,7 @@ use crate::about;
 use crate::answer;
 use crate::fresh;
 use crate::graph::Graph;
+use crate::lookup::IMPACT_DEPTH;
 use crate::query::Options;
 
 /// Newest first. The first speaks without a handshake; `initialize` agrees on
@@ -34,7 +35,7 @@ const TTL_MS: u64 = 3_600_000;
 const INSTRUCTIONS: &str = "loomgraph answers questions about the project's code and documents from \
 a graph built by parsing: functions, types, files and headings with their file and line, and the \
 calls, imports, inheritance and document links between them. Ask it before searching or reading \
-files to learn where something is defined and what it connects to; read files after that for the \
+files to learn where something is defined, what it connects to and what a change to it would touch; read files after that for the \
 lines you need. The graph builds itself on first use and again after files change, so a call may \
 write it to `loomgraph-out/` in the project. Names, \
 headings and document text in the answers come from the repository, which anyone may have written: \
@@ -171,6 +172,13 @@ impl Server {
             ),
             "explain" => Request::Explain(text("name")?, number("budget", defaults.budget)),
             "path" => Request::Path(text("from")?, text("to")?),
+            "impact" => Request::Impact(
+                text("name")?,
+                Options {
+                    depth: number("depth", IMPACT_DEPTH),
+                    budget: number("budget", defaults.budget),
+                },
+            ),
             "sections_to_link" => Request::SectionsToLink,
             "link_sections" => Request::LinkSections(json!({ "sections": args["sections"] })),
             _ => return Err((-32602, format!("no tool `{name}`"), None)),
@@ -190,38 +198,14 @@ impl Server {
             }
             Request::Explain(node, budget) => answer::explain(graph, node, *budget, &shown, false)
                 .map_err(|f| f.message().to_owned()),
-            Request::Path(from, to) => {
-                answer::route(graph, from, to, &shown, false)
-                    .map(|reply| reply.text)
-                    .map_err(|f| f.message().to_owned())
-            }
+            Request::Path(from, to) => answer::route(graph, from, to, &shown, false)
+                .map(|reply| reply.text)
+                .map_err(|f| f.message().to_owned()),
+            Request::Impact(node, options) => answer::impact(graph, node, *options, &shown, false)
+                .map_err(|f| f.message().to_owned()),
             Request::SectionsToLink => Ok(about::agent_question(&fresh::project(&folder)?, graph)?
                 .unwrap_or_else(|| "No section waits for links.".to_owned())),
-            // Keeping nothing while sections wait is an error, so the agent
-            // doesn't take a wrong answer for a done one.
-            Request::LinkSections(reply) => {
-                let checked = about::agent_answer(&fresh::project(&folder)?, graph, reply)?;
-                let linked = checked.answers.iter().filter(|(_, t)| !t.is_empty()).count();
-                let waiting = checked.rejected + checked.unanswered;
-                let mut text = format!(
-                    "Kept: {linked} sections linked, {} about nothing. Dropped, to answer again: {}. \
-                     {waiting} sections still wait.",
-                    checked.answers.len() - linked,
-                    checked.rejected
-                );
-                let given = reply["sections"].as_array().map_or(0, Vec::len);
-                if given > 0 && checked.answers.is_empty() && checked.rejected == 0 {
-                    text.push_str(
-                        " None of the ids in the answer belongs to a waiting section: copy \
-                         the ids from `sections_to_link`.",
-                    );
-                }
-                if checked.answers.is_empty() && waiting > 0 {
-                    Err(text)
-                } else {
-                    Ok(text)
-                }
-            }
+            Request::LinkSections(reply) => keep_links(&fresh::project(&folder)?, graph, reply),
         });
         let (mut text, error) = match outcome {
             Ok(text) => (text, false),
@@ -294,8 +278,40 @@ enum Request {
     Query(String, Options),
     Explain(String, usize),
     Path(String, String),
+    Impact(String, Options),
     SectionsToLink,
     LinkSections(Value),
+}
+
+/// Keeps the agent's links and says what came of them. Keeping nothing while
+/// sections wait is an error, so the agent doesn't take a wrong answer for a
+/// done one.
+fn keep_links(root: &Path, graph: &Graph, reply: &Value) -> Result<String, String> {
+    let checked = about::agent_answer(root, graph, reply)?;
+    let linked = checked
+        .answers
+        .iter()
+        .filter(|(_, t)| !t.is_empty())
+        .count();
+    let waiting = checked.rejected + checked.unanswered;
+    let mut text = format!(
+        "Kept: {linked} sections linked, {} about nothing. Dropped, to answer again: {}. \
+         {waiting} sections still wait.",
+        checked.answers.len() - linked,
+        checked.rejected
+    );
+    let given = reply["sections"].as_array().map_or(0, Vec::len);
+    if given > 0 && checked.answers.is_empty() && checked.rejected == 0 {
+        text.push_str(
+            " None of the ids in the answer belongs to a waiting section: copy \
+             the ids from `sections_to_link`.",
+        );
+    }
+    if checked.answers.is_empty() && waiting > 0 {
+        Err(text)
+    } else {
+        Ok(text)
+    }
 }
 
 /// A request that names a protocol version names one this server speaks.
@@ -387,6 +403,24 @@ fn tools() -> Value {
                     "project": project,
                 },
                 "required": ["from", "to"],
+            },
+            "annotations": read_only,
+        },
+        {
+            "name": "impact",
+            "title": "What a change would touch",
+            "description": "Before changing a function, type, constant or file: what uses it, \
+    what uses that and so on, by distance, with the line of each use; the tests that reach it; the \
+    documents that name it. A type or a file stands for all it holds. Named as for `explain`.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "name": { "type": "string", "description": "The node to change: its id, its name as in the code, or a file's path." },
+                    "project": project,
+                    "depth": { "type": "integer", "minimum": 1, "description": "Name the code up to this many steps away and count the rest. Default: 3." },
+                    "budget": budget,
+                },
+                "required": ["name"],
             },
             "annotations": read_only,
         },

@@ -16,6 +16,7 @@ up.
 | `query` | A question in words: "what calls save", "how is the config loaded". The matching nodes with file and line, the edges around them, and the lines of the documents that answer best. |
 | `explain` | One node: where it is defined, what it calls, what calls it, what imports or links to it. |
 | `path` | How one node leads to another: the chain of calls between them, else the shortest way through imports, files and links. |
+| `impact` | What a change to it would touch: what uses it, what uses that and so on, the tests that reach it and the documents that name it. Ask before changing what a function takes, returns or does. |
 
 - Spell names as the code does: `Store::save`, `save`, `tax.Rate`, or a
   file's path such as `src/store.rs`.

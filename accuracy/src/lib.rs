@@ -127,11 +127,59 @@ impl Score {
         out
     }
 
+    /// What errors add up to over several calls, as `loomgraph impact`
+    /// walks them: of the callers the graph gives each function up to
+    /// `steps` calls away, the share the index gives too, and the share of
+    /// the index's that the graph finds.
+    #[must_use]
+    pub fn callers_within(&self, steps: usize) -> (f64, f64) {
+        let (ours, truth) = (callers(&self.ours), callers(&self.truth));
+        let called: BTreeSet<&str> = ours.keys().chain(truth.keys()).copied().collect();
+        let (mut both, mut all_ours, mut all_truth) = (0, 0, 0);
+        for f in called {
+            let (a, b) = (within(&ours, f, steps), within(&truth, f, steps));
+            both += a.intersection(&b).count();
+            all_ours += a.len();
+            all_truth += b.len();
+        }
+        (ratio(both, all_ours), ratio(both, all_truth))
+    }
+
     /// The share of the index's pairs the graph finds.
     #[must_use]
     pub fn recall(&self) -> f64 {
         ratio(self.both(), self.truth.len())
     }
+}
+
+/// The callers of each function.
+fn callers(pairs: &BTreeSet<Pair>) -> BTreeMap<&str, Vec<&str>> {
+    let mut out: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+    for (from, to) in pairs {
+        out.entry(to).or_default().push(from);
+    }
+    out
+}
+
+/// Who calls `f`, directly or through up to `steps` calls.
+fn within<'p>(
+    callers: &BTreeMap<&'p str, Vec<&'p str>>,
+    f: &'p str,
+    steps: usize,
+) -> HashSet<&'p str> {
+    let mut seen = HashSet::from([f]);
+    let mut level = vec![f];
+    for _ in 0..steps {
+        level = level
+            .iter()
+            .filter_map(|n| callers.get(n))
+            .flatten()
+            .copied()
+            .filter(|n| seen.insert(n))
+            .collect();
+    }
+    seen.remove(f);
+    seen
 }
 
 #[expect(
@@ -875,6 +923,37 @@ mod fixture {
             line,
             via: None,
         }
+    }
+}
+
+#[cfg(test)]
+mod chains {
+    use super::{Pair, Score};
+
+    /// The index: a → b → c → d. The graph misses b → c and adds x → b.
+    #[test]
+    fn a_missed_call_loses_the_callers_behind_it() {
+        let pairs = |list: &[(&str, &str)]| -> std::collections::BTreeSet<Pair> {
+            list.iter()
+                .map(|(a, b)| ((*a).to_owned(), (*b).to_owned()))
+                .collect()
+        };
+        let score = Score {
+            truth: pairs(&[("a", "b"), ("b", "c"), ("c", "d")]),
+            ours: pairs(&[("a", "b"), ("c", "d"), ("x", "b")]),
+            ..Score::default()
+        };
+        let near = |got: (f64, f64), want: (f64, f64)| {
+            assert!(
+                (got.0 - want.0).abs() < 1e-9 && (got.1 - want.1).abs() < 1e-9,
+                "{got:?}, not {want:?}"
+            );
+        };
+        // One step is the pairs themselves.
+        near(score.callers_within(1), (score.precision(), score.recall()));
+        // The index: a of b; a, b of c; a, b, c of d. The graph: a, x of b;
+        // c of d.
+        near(score.callers_within(3), (2.0 / 3.0, 2.0 / 6.0));
     }
 }
 

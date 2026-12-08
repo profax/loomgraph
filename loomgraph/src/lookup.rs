@@ -1,10 +1,11 @@
 //! Answers about nodes named outright: `explain` shows one node and every
-//! edge it has, `path` the shortest chain of edges from one node to another.
+//! edge it has, `path` the shortest chain of edges from one node to another,
+//! `impact` what a change to a node would touch.
 
-use std::collections::{BTreeMap, VecDeque};
+use std::collections::{BTreeMap, HashSet, VecDeque};
 
 use crate::graph::{Edge, Graph, Node};
-use crate::query::{self, Options, hub_limit};
+use crate::query::{self, Options, hub_limit, is_test};
 
 /// What a name given on the command line points at.
 #[derive(Debug, PartialEq, Eq)]
@@ -207,6 +208,143 @@ pub struct Route<'g> {
 /// how two definitions connect; that a file holds both, or imports the
 /// other's file, says only that they may.
 const USES: &[&str] = &["calls", "references", "implements", "inherits", "runs"];
+
+/// How many steps away `impact` names the code, unless asked otherwise.
+pub const IMPACT_DEPTH: usize = 3;
+
+/// One node a change would touch.
+#[derive(Debug, Clone, Copy)]
+pub struct Reached<'g> {
+    pub node: usize,
+    /// How many uses away from the changed node it is, from 1.
+    pub steps: usize,
+    /// The use that leads to it, and the node it uses.
+    pub edge: &'g Edge,
+    pub uses: usize,
+    pub test: bool,
+}
+
+/// What a change to a node would touch.
+#[derive(Debug)]
+pub struct Impact<'g> {
+    /// Nearest first, then by id.
+    pub reached: Vec<Reached<'g>>,
+    /// The sections and files of documents that name the node.
+    pub documents: Vec<Link<'g>>,
+}
+
+/// What uses the node at `at`, what uses that, and so on: [`USES`] walked
+/// against their direction, as far as they go. A change to a type or a file
+/// is a change to what it holds, so the walk starts from all of it; a file
+/// it declares as a module is another file. Who imports the node counts as
+/// one step and is not walked on from: what the importing file does with it
+/// is in its calls. Of several uses that lead to a node at the same
+/// distance, the most certain is kept.
+#[must_use]
+pub fn impact(graph: &Graph, at: usize) -> Impact<'_> {
+    let index = graph.index();
+    let mut users: Vec<Vec<(usize, &Edge)>> = vec![vec![]; graph.nodes.len()];
+    let mut holds: Vec<Vec<usize>> = vec![vec![]; graph.nodes.len()];
+    for edge in &graph.edges {
+        let (Some(&s), Some(&t)) = (
+            index.get(edge.source.as_str()),
+            index.get(edge.target.as_str()),
+        ) else {
+            continue;
+        };
+        if edge.relation == "contains" {
+            holds[s].push(t);
+        } else {
+            users[t].push((s, edge));
+        }
+    }
+    let package = graph.nodes[at].kind == "package";
+    let mut changed = vec![at];
+    let mut seen = HashSet::from([at]);
+    let mut next = 0;
+    while let Some(&n) = changed.get(next) {
+        next += 1;
+        for &held in &holds[n] {
+            if (package || graph.nodes[held].kind != "file") && seen.insert(held) {
+                changed.push(held);
+            }
+        }
+    }
+
+    let mut documents: BTreeMap<&str, Link> = BTreeMap::new();
+    for &n in &changed {
+        for &(s, edge) in &users[n] {
+            if matches!(edge.relation.as_str(), "mentions" | "links") && !seen.contains(&s) {
+                documents.entry(&graph.nodes[s].id).or_insert(Link {
+                    edge,
+                    other: s,
+                    out: false,
+                });
+            }
+        }
+    }
+
+    let mut reached: Vec<Reached> = vec![];
+    let mut level = changed;
+    let mut steps = 0;
+    while !level.is_empty() {
+        steps += 1;
+        let mut found: BTreeMap<&str, Reached> = BTreeMap::new();
+        for &n in &level {
+            for &(s, edge) in &users[n] {
+                let relation = edge.relation.as_str();
+                let import = steps == 1 && relation == "imports";
+                if seen.contains(&s) || !(import || USES.contains(&relation)) {
+                    continue;
+                }
+                let new = Reached {
+                    node: s,
+                    steps,
+                    edge,
+                    uses: n,
+                    test: in_test(&graph.nodes[s]),
+                };
+                // An import says least, then the less certain link.
+                let rank = |r: &Reached| (r.edge.relation == "imports", r.edge.via, r.uses);
+                found
+                    .entry(&graph.nodes[s].id)
+                    .and_modify(|old| {
+                        if rank(&new) < rank(old) {
+                            *old = new;
+                        }
+                    })
+                    .or_insert(new);
+            }
+        }
+        // A file whose code is already here says nothing more by its import.
+        let used_in: HashSet<&str> = found
+            .values()
+            .filter(|r| r.edge.relation != "imports")
+            .map(|r| graph.nodes[r.node].file.as_str())
+            .collect();
+        level = vec![];
+        for r in found.into_values() {
+            if r.edge.relation != "imports" {
+                seen.insert(r.node);
+                level.push(r.node);
+            } else if used_in.contains(graph.nodes[r.node].file.as_str()) {
+                continue;
+            } else {
+                seen.insert(r.node);
+            }
+            reached.push(r);
+        }
+    }
+    Impact {
+        reached,
+        documents: documents.into_values().collect(),
+    }
+}
+
+/// A test, by its file or, as Rust keeps them beside the code, its module.
+fn in_test(node: &Node) -> bool {
+    is_test(&node.file) || node.id.contains("::tests::")
+}
 
 /// Which edges a search for a path may take.
 #[derive(Clone, Copy, PartialEq, Eq)]
