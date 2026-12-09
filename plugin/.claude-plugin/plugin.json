@@ -1,6 +1,6 @@
 {
   "name": "symweave",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Claude asks the project's code graph before searching files: where things are defined, what calls what, how two parts connect. The graph builds itself in any git repository.",
   "license": "Apache-2.0",
   "author": {

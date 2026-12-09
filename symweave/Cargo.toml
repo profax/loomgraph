@@ -1,6 +1,6 @@
 [package]
 name = "symweave"
-version = "0.4.0"
+version = "0.4.1"
 description = "A graph of a codebase and its documents, built the same way on every run"
 edition.workspace = true
 rust-version.workspace = true

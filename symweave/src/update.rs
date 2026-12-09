@@ -370,9 +370,14 @@ fn replace(new: &Path, exe: &Path) -> Result<(), String> {
 fn tidy(bin: &Path) {
     for entry in std::fs::read_dir(bin).into_iter().flatten().flatten() {
         let name = entry.file_name().to_string_lossy().into_owned();
-        if name.starts_with(&format!(".{NAME}-update-")) {
+        let left = |what: &str| {
+            [NAME, crate::former::NAME]
+                .iter()
+                .any(|program| name.starts_with(&format!(".{program}-{what}-")))
+        };
+        if left("update") {
             let _ = std::fs::remove_dir_all(entry.path());
-        } else if name.starts_with(&format!(".{NAME}-old-")) {
+        } else if left("old") {
             let _ = std::fs::remove_file(entry.path());
         }
     }

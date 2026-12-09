@@ -2,6 +2,14 @@
 
 Notable changes, newest first.
 
+## 0.4.1 (unreleased)
+
+- Windows: `install` gives the agents the program's path without the `\\?\`
+  prefix, which `cmd` doesn't run, so Antigravity is told about the graph when a
+  session starts.
+- Windows: the copy of the old program that an update from loomgraph leaves
+  behind goes with the next update.
+
 ## 0.4.0 (2026-12-09)
 
 - loomgraph is now Symweave, and the command is `symweave`: another code graph

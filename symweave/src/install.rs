@@ -111,7 +111,7 @@ impl Report {
 pub fn install(exe: &Path) -> Report {
     let mut report = Report::default();
     let mut found = false;
-    let server = exe.to_string_lossy();
+    let server = plain(exe);
     if let Some(claude) = program("claude") {
         found = true;
         let done = install_claude(&claude).map(|done| done + &hooks_find(exe));
@@ -158,7 +158,7 @@ pub fn refresh(exe: &Path) -> Report {
     if kept(ANTIGRAVITY)
         && let Some(agy) = program("agy")
     {
-        report.line("Antigravity", install_agy(&agy, &exe.to_string_lossy()));
+        report.line("Antigravity", install_agy(&agy, &plain(exe)));
     }
     report
 }
@@ -170,7 +170,7 @@ pub fn refresh(exe: &Path) -> Report {
 #[must_use]
 pub fn from_loomgraph(exe: &Path) -> Report {
     let mut report = Report::default();
-    let server = exe.to_string_lossy();
+    let server = plain(exe);
     let kept = |agent| data_of(former::NAME).is_some_and(|data| data.join(agent).is_dir());
     if kept(CLAUDE)
         && let Some(claude) = program("claude")
@@ -381,7 +381,7 @@ fn install_claude(claude: &Path) -> Result<String, String> {
 /// What the user has to do so that the plugin's hooks, which run a bare
 /// `symweave`, run `exe`: nothing when `PATH` already leads there.
 fn hooks_find(exe: &Path) -> String {
-    let dir = exe.parent().unwrap_or(exe).display();
+    let dir = plain(exe.parent().unwrap_or(exe));
     match program(NAME) {
         None => format!("; its hooks run `symweave`, which isn't on PATH: add {dir} to PATH"),
         Some(found) if std::fs::canonicalize(&found).ok().as_deref() != Some(exe) => format!(
@@ -437,6 +437,19 @@ fn install_agy(agy: &Path, server: &str) -> Result<String, String> {
         dir.display(),
         settings.display()
     ))
+}
+
+/// `path` as people and `cmd` write it: Windows resolves a path to
+/// `\\?\C:\…`, which `cmd` doesn't run.
+fn plain(path: &Path) -> String {
+    let path = path.to_string_lossy();
+    match path.strip_prefix(r"\\?\") {
+        Some(rest) => match rest.strip_prefix(r"UNC\") {
+            Some(share) => format!(r"\\{share}"),
+            None => rest.to_owned(),
+        },
+        None => path.into_owned(),
+    }
 }
 
 /// `path` as one word of a shell command: `sh -c` on Unix, `cmd /c` on
@@ -697,4 +710,22 @@ fn refusal(program: &Path, args: &[&str], out: &Output) -> String {
         out.status,
         said.trim()
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::Path;
+
+    use super::plain;
+
+    #[test]
+    fn a_path_is_written_without_the_prefix_of_windows() {
+        for (path, want) in [
+            (r"\\?\C:\bin\symweave.exe", r"C:\bin\symweave.exe"),
+            (r"\\?\UNC\nas\bin\symweave.exe", r"\\nas\bin\symweave.exe"),
+            ("/home/ana/bin/symweave", "/home/ana/bin/symweave"),
+        ] {
+            assert_eq!(plain(Path::new(path)), want);
+        }
+    }
 }
