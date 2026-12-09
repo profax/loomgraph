@@ -2,7 +2,7 @@
 
 Notable changes, newest first.
 
-## 0.4.0 (unreleased)
+## 0.4.0 (2026-12-09)
 
 - loomgraph is now Symweave, and the command is `symweave`: another code graph
   for agents already had the old name. Version 0.2 or 0.3 updates itself to
