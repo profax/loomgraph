@@ -83,6 +83,28 @@ fn after_an_update_symweave_is_beside_and_the_old_name_hands_over_to_it() {
     assert_eq!(out.status.code(), Some(4), "{out:?}");
 }
 
+/// The system gives the program's path as `\\?\C:\…`, which `cmd` doesn't run.
+#[cfg(windows)]
+#[test]
+fn an_agent_gets_a_path_that_cmd_runs() {
+    let (bin, home) = (Scratch::new(), Scratch::new());
+    let new = copy(&bin.0, "symweave");
+    home.save(".cursor/mcp.json", "{}", 1);
+    let out = run(&new, &["install"], &home.0, &bin.0);
+    assert!(out.status.success(), "{out:?}");
+    let text = fs::read_to_string(home.0.join(".cursor/mcp.json")).unwrap();
+    let cursor: serde_json::Value = serde_json::from_str(&text).unwrap();
+    let path = cursor["mcpServers"]["symweave"]["command"]
+        .as_str()
+        .unwrap();
+    assert!(!path.starts_with(r"\\?\"), "{path}");
+    let out = Command::new("cmd")
+        .args(["/c", path, "--version"])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "{out:?}");
+}
+
 /// A folder of a graph, as loomgraph left it, with a model's answers.
 fn old_graph(project: &Scratch) {
     for (name, text) in [

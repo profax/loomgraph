@@ -222,6 +222,20 @@ fn a_running_program_is_replaced_and_goes_on() {
     assert_eq!(machine.names(), [PROGRAM]);
 }
 
+/// An update from loomgraph on Windows leaves the old program, which was
+/// running, under loomgraph's own name for such files.
+#[test]
+fn what_loomgraph_left_goes_with_the_next_update() {
+    let machine = Machine::new();
+    fs::write(machine.bin.0.join(".loomgraph-old-7.exe"), "old").unwrap();
+    fs::create_dir(machine.bin.0.join(".loomgraph-update-7")).unwrap();
+    assert_eq!(
+        machine.updater("0.0.1").run(),
+        Ok(Outcome::Updated(VERSION.to_owned()))
+    );
+    assert_eq!(machine.names(), [PROGRAM]);
+}
+
 #[test]
 fn the_same_or_an_older_release_changes_nothing() {
     let machine = Machine::new();
