@@ -1,23 +1,23 @@
 node file Cargo.toml
 node file app/Cargo.toml
 node file app/src/main.rs
-node type app/src/main.rs::App L7-10
-node method app/src/main.rs::App::tick L13-15
-node method app/src/main.rs::State::go L74-76
-node function app/src/main.rs::by_parameter L43-46
-node function app/src/main.rs::chain L34-37
-node function app/src/main.rs::closures L94-96
-node function app/src/main.rs::fallible L79-83
-node function app/src/main.rs::formats L68-71
-node function app/src/main.rs::helper L66
-node function app/src/main.rs::in_tokens L107-109
-node function app/src/main.rs::main L18-32
-node function app/src/main.rs::make L39-41
-node function app/src/main.rs::make_later L90-92
-node function app/src/main.rs::renamed L111-113
-node function app/src/main.rs::untyped L48-64
-node function app/src/main.rs::unwrapped L98-105
-node function app/src/main.rs::waits L85-88
+node type app/src/main.rs::App L8-11
+node method app/src/main.rs::App::tick L14-16
+node method app/src/main.rs::State::go L75-77
+node function app/src/main.rs::by_parameter L44-47
+node function app/src/main.rs::chain L35-38
+node function app/src/main.rs::closures L95-97
+node function app/src/main.rs::fallible L80-84
+node function app/src/main.rs::formats L69-72
+node function app/src/main.rs::helper L67
+node function app/src/main.rs::in_tokens L108-110
+node function app/src/main.rs::main L19-33
+node function app/src/main.rs::make L40-42
+node function app/src/main.rs::make_later L91-93
+node function app/src/main.rs::renamed L112-114
+node function app/src/main.rs::untyped L49-65
+node function app/src/main.rs::unwrapped L99-106
+node function app/src/main.rs::waits L86-89
 node file app/src/state.rs
 node type app/src/state.rs::State L5-7
 node function app/src/state.rs::write L3

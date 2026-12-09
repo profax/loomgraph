@@ -14,3 +14,6 @@ def create(name):
     Kind.ADMIN
     GUEST
     return util.clean(os.path.join(name))
+
+# A graph sample: symweave reads it, nothing runs it
+# ruff: noqa: I001, B018

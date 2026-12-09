@@ -1,3 +1,4 @@
+#![allow(dead_code, unused_must_use, clippy::map_identity, reason = "a graph sample, never run")]
 mod state;
 
 use core_lib::{Counter, shout};

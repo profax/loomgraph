@@ -95,3 +95,6 @@ def weekly():
 def decorated():
     daily.save()
     weekly.render()
+
+# A graph sample: symweave reads it, nothing runs it
+# ruff: noqa: UP035, UP045, SIM115
