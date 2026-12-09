@@ -2,7 +2,7 @@
 
 Notable changes, newest first.
 
-## 0.4.1 (unreleased)
+## 0.4.1 (2026-12-09)
 
 - Windows: `install` gives the agents the program's path without the `\\?\`
   prefix, which `cmd` doesn't run, so Antigravity is told about the graph when a
